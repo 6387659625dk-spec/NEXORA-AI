@@ -1,1 +1,45 @@
-
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXORA AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090d19;color:white;font-family:Arial,sans-serif}
+.app{max-width:800px;margin:auto;padding:25px}
+.logo{font-size:25px;font-weight:bold;color:#a78bfa}
+.hero{text-align:center;margin-top:100px}
+.hero h1{font-size:38px}
+.hero p{color:#aab1c5}
+.chat{margin:35px auto 0;max-width:650px;background:#171e30;padding:12px;border:1px solid #343c54;border-radius:18px;display:flex;gap:8px}
+.chat input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:white;padding:12px;font-size:16px}
+.chat button{background:#8065ff;border:0;color:white;padding:12px 18px;border-radius:12px}
+.reply{max-width:650px;margin:20px auto;color:#e0e5f5;white-space:pre-wrap;line-height:1.6}
+.note{text-align:center;color:#78839d;font-size:12px;margin-top:25px}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="logo">✦ NEXORA AI</div>
+<div class="hero">
+<h1>What can I help with?</h1>
+<p>Your AI. Your World.</p>
+</div>
+<div class="chat">
+<input id="msg" placeholder="Ask NEXORA anything..."/>
+<button onclick="send()">Send ↑</button>
+</div>
+<div class="reply" id="reply"></div>
+<div class="note">NEXORA AI · Your Personal AI Platform</div>
+</div>
+<script>
+function send(){
+let m=document.getElementById('msg').value.trim();
+if(!m)return;
+document.getElementById('reply').textContent='Your message: '+m+'\n\nAI connection will be added next.';
+document.getElementById('msg').value='';
+}
+</script>
+</body>
+</html>
