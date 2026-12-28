@@ -9,7 +9,8 @@ app.use(cors());
 app.use(express.json({ limit: "1mb" }));
 
 const client = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY
+  apiKey: process.env.GROQ_API_KEY,
+  baseURL: "https://api.groq.com/openai/v1"
 });
 
 app.get("/", (req, res) => {
@@ -26,13 +27,15 @@ app.post("/api/chat", async (req, res) => {
       });
     }
 
-    const response = await client.responses.create({
-      model: "gpt-5.5",
-      input: message
+    const response = await client.chat.completions.create({
+      model: "openai/gpt-oss-20b",
+      messages: [
+        { role: "user", content: message }
+      ]
     });
 
     res.json({
-      reply: response.output_text
+      reply: response.choices[0].message.content
     });
 
   } catch (error) {
