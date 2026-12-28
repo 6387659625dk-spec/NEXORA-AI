@@ -6,15 +6,15 @@
 <title>NEXORA AI</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#090d19;color:white;font-family:Arial,sans-serif}
-.app{max-width:800px;margin:auto;padding:25px}
+body{margin:0;background:#090d19;color:#fff;font-family:Arial,sans-serif;min-height:100vh}
+.app{max-width:850px;margin:auto;padding:25px}
 .logo{font-size:25px;font-weight:bold;color:#a78bfa}
 .hero{text-align:center;margin-top:100px}
 .hero h1{font-size:38px}
 .hero p{color:#aab1c5}
 .chat{margin:35px auto 0;max-width:650px;background:#171e30;padding:12px;border:1px solid #343c54;border-radius:18px;display:flex;gap:8px}
 .chat input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:white;padding:12px;font-size:16px}
-.chat button{background:#8065ff;border:0;color:white;padding:12px 18px;border-radius:12px}
+.chat button{background:#8065ff;border:0;color:white;padding:12px 18px;border-radius:12px;cursor:pointer}
 .reply{max-width:650px;margin:20px auto;color:#e0e5f5;white-space:pre-wrap;line-height:1.6}
 .note{text-align:center;color:#78839d;font-size:12px;margin-top:25px}
 </style>
@@ -27,7 +27,7 @@ body{margin:0;background:#090d19;color:white;font-family:Arial,sans-serif}
 <p>Your AI. Your World.</p>
 </div>
 <div class="chat">
-<input id="msg" placeholder="Ask NEXORA anything..."/>
+<input id="msg" placeholder="Ask NEXORA anything..." onkeydown="if(event.key==='Enter')send()">
 <button onclick="send()">Send ↑</button>
 </div>
 <div class="reply" id="reply"></div>
@@ -35,10 +35,11 @@ body{margin:0;background:#090d19;color:white;font-family:Arial,sans-serif}
 </div>
 <script>
 function send(){
-let m=document.getElementById('msg').value.trim();
+const input=document.getElementById('msg');
+const m=input.value.trim();
 if(!m)return;
 document.getElementById('reply').textContent='Your message: '+m+'\n\nAI connection will be added next.';
-document.getElementById('msg').value='';
+input.value='';
 }
 </script>
 </body>
