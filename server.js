@@ -1,59 +1,276 @@
-
 const express = require("express");
 const cors = require("cors");
 const OpenAI = require("openai");
+const mongoose = require("mongoose");
+const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
 
 const app = express();
 
 app.use(cors());
 app.use(express.json({ limit: "12mb" }));
 
+const PORT = process.env.PORT || 3000;
+const JWT_SECRET = process.env.JWT_SECRET;
+
 const client = new OpenAI({
   apiKey: process.env.GROQ_API_KEY,
   baseURL: "https://api.groq.com/openai/v1"
 });
 
+// DATABASE MODELS
+
+const User = mongoose.model("User", new mongoose.Schema({
+  name: String,
+  email: { type: String, unique: true },
+  password: String
+}, { timestamps: true }));
+
+const Chat = mongoose.model("Chat", new mongoose.Schema({
+  userId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "User",
+    required: true
+  },
+  title: String,
+  messages: [{
+    role: String,
+    content: String,
+    createdAt: { type: Date, default: Date.now }
+  }]
+}, { timestamps: true }));
+
+// AUTHENTICATION
+
+function auth(req, res, next) {
+  try {
+    const token = req.headers.authorization?.split(" ")[1];
+
+    if (!token) {
+      return res.status(401).json({ error: "Please login first." });
+    }
+
+    req.user = jwt.verify(token, JWT_SECRET);
+    next();
+  } catch {
+    res.status(401).json({ error: "Invalid or expired token." });
+  }
+}
+
+// HOME
+
 app.get("/", (req, res) => {
   res.send("NEXORA AI Backend is running!");
 });
 
+app.get("/api/health", (req, res) => {
+  res.json({
+    success: true,
+    database: mongoose.connection.readyState === 1
+      ? "Connected" : "Disconnected"
+  });
+});
+
+// REGISTER
+
+app.post("/api/auth/register", async (req, res) => {
+  try {
+    const { name, email, password } = req.body;
+
+    if (!name || !email || !password || password.length < 8) {
+      return res.status(400).json({
+        error: "Name, email and password (minimum 8 characters) required."
+      });
+    }
+
+    const cleanEmail = email.toLowerCase().trim();
+
+    const existing = await User.findOne({ email: cleanEmail });
+
+    if (existing) {
+      return res.status(409).json({ error: "Email already registered." });
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 12);
+
+    const user = await User.create({
+      name,
+      email: cleanEmail,
+      password: hashedPassword
+    });
+
+    const token = jwt.sign(
+      { id: user._id },
+      JWT_SECRET,
+      { expiresIn: "7d" }
+    );
+
+    res.json({
+      success: true,
+      token,
+      user: { id: user._id, name: user.name, email: user.email }
+    });
+
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Registration failed." });
+  }
+});
+
+// LOGIN
+
+app.post("/api/auth/login", async (req, res) => {
+  try {
+    const email = req.body.email?.toLowerCase().trim();
+    const { password } = req.body;
+
+    const user = await User.findOne({ email });
+
+    if (!user || !await bcrypt.compare(password || "", user.password)) {
+      return res.status(401).json({ error: "Invalid email or password." });
+    }
+
+    const token = jwt.sign(
+      { id: user._id },
+      JWT_SECRET,
+      { expiresIn: "7d" }
+    );
+
+    res.json({
+      success: true,
+      token,
+      user: { id: user._id, name: user.name, email: user.email }
+    });
+
+  } catch (error) {
+    res.status(500).json({ error: "Login failed." });
+  }
+});
+
+// CURRENT USER
+
+app.get("/api/auth/me", auth, async (req, res) => {
+  const user = await User.findById(req.user.id).select("-password");
+
+  if (!user) {
+    return res.status(404).json({ error: "User not found." });
+  }
+
+  res.json({ user });
+});
+
+// CHAT HISTORY
+
+app.get("/api/chats", auth, async (req, res) => {
+  const chats = await Chat.find({ userId: req.user.id })
+    .sort({ updatedAt: -1 });
+
+  res.json({ chats });
+});
+
+app.post("/api/chats", auth, async (req, res) => {
+  try {
+    const chat = await Chat.create({
+      userId: req.user.id,
+      title: req.body.title || "New Chat",
+      messages: []
+    });
+
+    res.json({ success: true, chat });
+  } catch {
+    res.status(500).json({ error: "Could not create chat." });
+  }
+});
+
+app.get("/api/chats/:id", auth, async (req, res) => {
+  const chat = await Chat.findOne({
+    _id: req.params.id,
+    userId: req.user.id
+  });
+
+  if (!chat) return res.status(404).json({ error: "Chat not found." });
+
+  res.json({ chat });
+});
+
+app.post("/api/chats/:id/messages", auth, async (req, res) => {
+  try {
+    const { role, content } = req.body;
+
+    if (!["user", "assistant"].includes(role) || !content) {
+      return res.status(400).json({ error: "Invalid message." });
+    }
+
+    const chat = await Chat.findOne({
+      _id: req.params.id,
+      userId: req.user.id
+    });
+
+    if (!chat) return res.status(404).json({ error: "Chat not found." });
+
+    chat.messages.push({ role, content });
+    await chat.save();
+
+    res.json({ success: true, chat });
+  } catch {
+    res.status(500).json({ error: "Could not save message." });
+  }
+});
+
+app.delete("/api/chats/:id", auth, async (req, res) => {
+  const result = await Chat.deleteOne({
+    _id: req.params.id,
+    userId: req.user.id
+  });
+
+  res.json({ success: result.deletedCount === 1 });
+});
+
 // AI CHAT
+
 app.post("/api/chat", async (req, res) => {
   try {
-    const { message } = req.body;
+    const { message, history = [] } = req.body;
 
     if (!message) {
       return res.status(400).json({ error: "Message required." });
     }
 
+    const messages = [
+      {
+        role: "system",
+        content: "You are NEXORA AI, a helpful and intelligent AI assistant. Answer clearly and accurately."
+      },
+      ...history.slice(-20).filter(m =>
+        ["user", "assistant"].includes(m.role) &&
+        typeof m.content === "string"
+      ),
+      { role: "user", content: message }
+    ];
+
     const response = await client.chat.completions.create({
       model: "openai/gpt-oss-20b",
-      messages: [{ role: "user", content: message }]
+      messages
     });
 
     res.json({
       reply: response.choices[0].message.content
     });
+
   } catch (error) {
     console.error("Chat Error:", error.message);
     res.status(500).json({ error: "Chat failed." });
   }
 });
 
-// CLOUDFLARE AI IMAGE GENERATION
+// AI IMAGE GENERATION
+
 app.post("/api/generate-image", async (req, res) => {
   try {
     const { prompt } = req.body;
 
     if (!prompt || typeof prompt !== "string") {
       return res.status(400).json({ error: "Image prompt required." });
-    }
-
-    if (!process.env.CLOUDFLARE_API_TOKEN ||
-        !process.env.CLOUDFLARE_ACCOUNT_ID) {
-      return res.status(500).json({
-        error: "Cloudflare credentials missing."
-      });
     }
 
     const url =
@@ -65,17 +282,13 @@ app.post("/api/generate-image", async (req, res) => {
         "Authorization": `Bearer ${process.env.CLOUDFLARE_API_TOKEN}`,
         "Content-Type": "application/json"
       },
-      body: JSON.stringify({
-        prompt: prompt,
-        steps: 4
-      })
+      body: JSON.stringify({ prompt, steps: 4 })
     });
 
     const data = await response.json();
 
     if (!response.ok || !data.success || !data.result?.image) {
-      console.error("Cloudflare Error:", data);
-      throw new Error("Cloudflare image generation failed.");
+      throw new Error("Image generation failed.");
     }
 
     res.json({
@@ -85,14 +298,30 @@ app.post("/api/generate-image", async (req, res) => {
 
   } catch (error) {
     console.error("Image Error:", error.message);
-    res.status(500).json({
-      error: "Image generation failed. Please try again."
-    });
+    res.status(500).json({ error: "Image generation failed." });
   }
 });
 
-const PORT = process.env.PORT || 3000;
+// CONNECT DATABASE AND START SERVER
 
-app.listen(PORT, () => {
-  console.log(`NEXORA AI running on port ${PORT}`);
-});
+async function startServer() {
+  try {
+    if (!process.env.MONGODB_URI || !JWT_SECRET) {
+      throw new Error("MONGODB_URI or JWT_SECRET is missing.");
+    }
+
+    await mongoose.connect(process.env.MONGODB_URI);
+
+    console.log("MongoDB Connected Successfully!");
+
+    app.listen(PORT, () => {
+      console.log(`NEXORA AI running on port ${PORT}`);
+    });
+
+  } catch (error) {
+    console.error("Server Startup Error:", error.message);
+    process.exit(1);
+  }
+}
+
+startServer();
