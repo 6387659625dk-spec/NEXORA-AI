@@ -8,7 +8,7 @@
 <title>NEXORA AI</title>
 
 <style>
-:root {
+:root{
   --bg:#111318;
   --panel:#1b1e26;
   --text:#f5f5f5;
@@ -16,109 +16,219 @@
   --border:#30333d;
   --accent:#7657ff;
 }
-body.light {
+body.light{
   --bg:#f5f6fa;
-  --panel:#ffffff;
+  --panel:#fff;
   --text:#171717;
   --muted:#666;
   --border:#ddd;
 }
 *{box-sizing:border-box}
 body{
-  margin:0;background:var(--bg);color:var(--text);
-  font-family:Arial,sans-serif;height:100vh;overflow:hidden;
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+  height:100vh;
+  overflow:hidden;
+}
+button{
+  border:0;
+  border-radius:10px;
+  padding:11px 13px;
+  background:var(--accent);
+  color:white;
+  font-size:14px;
+  cursor:pointer;
 }
 .app{display:flex;height:100vh}
 .sidebar{
-  width:255px;background:var(--panel);padding:16px;
+  width:255px;
+  background:var(--panel);
+  padding:16px;
   border-right:1px solid var(--border);
-  display:flex;flex-direction:column;
+  display:flex;
+  flex-direction:column;
 }
-.logo{font-size:23px;font-weight:bold;margin-bottom:25px;color:var(--text)}
+.logo{
+  font-size:23px;
+  font-weight:bold;
+  margin-bottom:25px;
+}
 .logo span{color:var(--accent)}
-button{
-  border:0;border-radius:10px;padding:12px;
-  background:var(--accent);color:white;font-size:14px;
-  cursor:pointer;
-}
 .newchat{width:100%;margin-bottom:20px}
 .side-title{color:var(--muted);font-size:13px;margin:12px 0}
 .history{overflow-y:auto;flex:1}
 .history button{
-  display:block;width:100%;text-align:left;
-  margin:5px 0;background:transparent;color:var(--text);
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  display:block;
+  width:100%;
+  text-align:left;
+  margin:5px 0;
+  background:transparent;
+  color:var(--text);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
 }
-.history button:hover,.history button.active{background:var(--bg)}
+.history button:hover{background:var(--bg)}
 .sidebar-bottom button{
-  width:100%;margin-top:8px;background:transparent;
-  border:1px solid var(--border);color:var(--text);
+  width:100%;
+  margin-top:8px;
+  background:transparent;
+  border:1px solid var(--border);
+  color:var(--text);
 }
-.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.main{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+}
 .topbar{
-  height:60px;display:flex;align-items:center;
-  justify-content:space-between;padding:0 18px;
+  min-height:60px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:0 14px;
   border-bottom:1px solid var(--border);
 }
 .topbar strong{font-size:18px}
-.menu{background:transparent;color:var(--text);font-size:20px}
-.messages{
-  flex:1;overflow-y:auto;padding:22px 5%;
+.nav-buttons{display:flex;align-items:center;gap:8px}
+.nav-btn{
+  background:transparent;
+  color:var(--text);
+  border:1px solid var(--border);
+  padding:9px 12px;
 }
-.welcome{text-align:center;margin:12vh auto 30px}
+.messages{
+  flex:1;
+  overflow-y:auto;
+  padding:22px 5%;
+}
+.welcome{
+  text-align:center;
+  margin:12vh auto 30px;
+}
 .welcome h1{font-size:34px}
 .welcome p{color:var(--muted)}
 .message{
-  max-width:850px;margin:16px auto;padding:14px 17px;
-  border-radius:14px;line-height:1.6;
-  white-space:pre-wrap;overflow-wrap:anywhere;
+  max-width:850px;
+  margin:16px auto;
+  padding:14px 17px;
+  border-radius:14px;
+  line-height:1.6;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
 }
-.user{background:var(--panel);margin-left:auto;width:fit-content;max-width:85%}
-.ai{background:transparent;border:1px solid var(--border)}
-.message img{max-width:100%;border-radius:12px;margin-top:10px}
+.user{
+  background:var(--panel);
+  margin-left:auto;
+  width:fit-content;
+  max-width:85%;
+}
+.ai{
+  background:transparent;
+  border:1px solid var(--border);
+}
+.message img{
+  max-width:100%;
+  border-radius:12px;
+  margin-top:10px;
+}
 .bottom{padding:12px 5% 18px}
 .inputbox{
-  max-width:850px;margin:auto;background:var(--panel);
-  border:1px solid var(--border);border-radius:17px;padding:10px;
+  max-width:850px;
+  margin:auto;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:17px;
+  padding:10px;
 }
 .inputbox textarea{
-  width:100%;resize:none;border:0;outline:0;
-  background:transparent;color:var(--text);
-  font-size:16px;min-height:48px;padding:8px;
+  width:100%;
+  resize:none;
+  border:0;
+  outline:0;
+  background:transparent;
+  color:var(--text);
+  font-size:16px;
+  min-height:48px;
+  padding:8px;
 }
-.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tools{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+}
 .tools button{padding:9px 12px}
 .tools .secondary{
-  background:transparent;border:1px solid var(--border);
+  background:transparent;
+  border:1px solid var(--border);
   color:var(--text);
 }
 .send{margin-left:auto}
-#photoPreview{max-width:100px;max-height:100px;display:none;margin:8px;border-radius:8px}
+#photoPreview{
+  max-width:100px;
+  max-height:100px;
+  display:none;
+  margin:8px;
+  border-radius:8px;
+}
 .panel{
-  display:none;flex:1;overflow-y:auto;padding:25px;
+  display:none;
+  flex:1;
+  overflow-y:auto;
+  padding:25px;
 }
 .panel h2{margin-top:0}
 .setting{
-  max-width:600px;background:var(--panel);
-  padding:16px;border:1px solid var(--border);
-  border-radius:12px;margin:12px 0;
+  max-width:600px;
+  background:var(--panel);
+  padding:16px;
+  border:1px solid var(--border);
+  border-radius:12px;
+  margin:12px 0;
 }
 .setting label{display:block;margin-bottom:8px}
-.setting select,.setting input{
-  padding:10px;border-radius:8px;border:1px solid var(--border);
-  background:var(--bg);color:var(--text);width:100%;
+.setting select{
+  padding:10px;
+  border-radius:8px;
+  border:1px solid var(--border);
+  background:var(--bg);
+  color:var(--text);
+  width:100%;
 }
-.close{margin-bottom:15px}
-#status{color:var(--muted);font-size:13px;text-align:center;margin:8px}
+.close{
+  margin-bottom:15px;
+  background:transparent;
+  color:var(--text);
+  border:1px solid var(--border);
+}
+#status{
+  color:var(--muted);
+  font-size:13px;
+  text-align:center;
+  margin:8px;
+}
 @media(max-width:700px){
   .sidebar{
-    position:fixed;z-index:5;left:-270px;top:0;bottom:0;
-    transition:left .2s;width:255px;
+    position:fixed;
+    z-index:10;
+    left:-270px;
+    top:0;
+    bottom:0;
+    transition:left .2s;
+    width:255px;
   }
   .sidebar.open{left:0}
   .messages{padding:15px 12px}
   .bottom{padding:8px 10px 14px}
   .welcome h1{font-size:27px}
+  .topbar{padding:0 8px}
+  .topbar strong{font-size:16px}
+  .nav-btn{padding:8px}
 }
 </style>
 </head>
@@ -127,7 +237,10 @@ button{
 <div class="app">
 
 <aside class="sidebar" id="sidebar">
-  <div class="logo">✦ NEXORA <span>AI</span></div>
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <div class="logo">✦ NEXORA <span>AI</span></div>
+    <button onclick="toggleSidebar()" class="nav-btn">✕</button>
+  </div>
 
   <button class="newchat" onclick="newChat()">＋ New Chat</button>
 
@@ -140,10 +253,16 @@ button{
 </aside>
 
 <main class="main">
+
   <header class="topbar">
-    <button class="menu" onclick="toggleSidebar()">☰</button>
+    <div class="nav-buttons">
+      <button class="nav-btn" onclick="goBack()">← Back</button>
+      <button class="nav-btn" onclick="toggleSidebar()">☰</button>
+    </div>
+
     <strong>✦ NEXORA AI</strong>
-    <button class="menu" onclick="newChat()">＋</button>
+
+    <button class="nav-btn" onclick="newChat()">＋</button>
   </header>
 
   <section class="messages" id="messages">
@@ -155,7 +274,9 @@ button{
   </section>
 
   <section class="panel" id="settingsPanel">
-    <button class="close" onclick="closeSettings()">← Back to Chat</button>
+    <button class="close" onclick="goBack()">← Back to Previous</button>
+    <button class="close" onclick="backToChat()">Back to Chat</button>
+
     <h2>⚙ Settings</h2>
 
     <div class="setting">
@@ -175,7 +296,7 @@ button{
     </div>
 
     <div class="setting">
-      <label>Voice answers</label>
+      <label>Voice Answers</label>
       <select id="settingVoice">
         <option value="on">On</option>
         <option value="off">Off</option>
@@ -191,22 +312,28 @@ button{
     <div class="inputbox">
       <img id="photoPreview" alt="Selected photo preview">
 
-      <textarea id="prompt" placeholder="Message NEXORA AI..."
+      <textarea id="prompt"
+        placeholder="Message NEXORA AI..."
         onkeydown="handleKey(event)"></textarea>
 
       <div class="tools">
         <button class="secondary" onclick="setMode('chat')" id="chatMode">💬 Chat</button>
+
         <button class="secondary" onclick="setMode('image')" id="imageMode">🎨 Image</button>
 
         <button class="secondary" onclick="document.getElementById('photoInput').click()">📎 Photo</button>
+
         <input type="file" id="photoInput" accept="image/*" hidden onchange="previewPhoto(event)">
 
         <button class="secondary" onclick="startVoice()">🎤 Voice</button>
+
         <button class="send" onclick="sendMessage()">Send ↑</button>
       </div>
     </div>
+
     <div id="status">NEXORA AI can make mistakes. Check important information.</div>
   </section>
+
 </main>
 </div>
 
@@ -218,8 +345,12 @@ let chats = JSON.parse(localStorage.getItem("nexoraChats") || "[]");
 let currentChat = [];
 let uploadedPhoto = null;
 
+let currentScreen = "chat";
+let previousScreen = "chat";
+let navigationStarted = false;
+
 function saveHistory(){
-  localStorage.setItem("nexoraChats", JSON.stringify(chats));
+  localStorage.setItem("nexoraChats",JSON.stringify(chats));
   renderHistory();
 }
 
@@ -235,30 +366,92 @@ function renderHistory(){
   });
 }
 
+function showScreen(screen){
+  currentScreen = screen;
+
+  document.getElementById("messages").style.display =
+    screen==="chat" ? "block" : "none";
+
+  document.getElementById("bottom").style.display =
+    screen==="chat" ? "block" : "none";
+
+  document.getElementById("settingsPanel").style.display =
+    screen==="settings" ? "block" : "none";
+}
+
+function openSettings(){
+  if(currentScreen==="settings") return;
+
+  previousScreen = currentScreen;
+  showScreen("settings");
+
+  if(!navigationStarted){
+    history.pushState({nexora:true,screen:"settings"},"","#settings");
+    navigationStarted = true;
+  }
+}
+
+function backToChat(){
+  showScreen("chat");
+  navigationStarted = false;
+}
+
+function goBack(){
+  if(currentScreen==="settings"){
+    if(navigationStarted){
+      history.back();
+    }else{
+      showScreen(previousScreen || "chat");
+    }
+  }else{
+    backToChat();
+    document.getElementById("sidebar").classList.remove("open");
+  }
+}
+
+window.addEventListener("popstate",function(){
+  if(currentScreen==="settings"){
+    showScreen(previousScreen || "chat");
+  }else{
+    showScreen("chat");
+  }
+  navigationStarted = false;
+});
+
 function newChat(){
   currentChat = [];
+
   document.getElementById("messages").innerHTML = `
     <div class="welcome" id="welcome">
       <h1>✦ NEXORA AI</h1>
       <p>Your AI. Your World.</p>
       <p>Hello! 👋 Welcome to NEXORA AI.</p>
     </div>`;
+
   document.getElementById("prompt").value = "";
   uploadedPhoto = null;
   document.getElementById("photoPreview").style.display = "none";
-  closeSettings();
+  document.getElementById("photoInput").value = "";
+
+  showScreen("chat");
+  document.getElementById("sidebar").classList.remove("open");
 }
 
 function loadChat(index){
   currentChat = chats[index].messages || [];
+
   const box = document.getElementById("messages");
   box.innerHTML = "";
+
   currentChat.forEach(m=>addMessage(m.text,m.role,m.image));
-  closeSettings();
+
+  showScreen("chat");
+  document.getElementById("sidebar").classList.remove("open");
 }
 
 function addMessage(text,role,image){
   const box = document.getElementById("messages");
+
   const welcome = document.getElementById("welcome");
   if(welcome) welcome.remove();
 
@@ -282,10 +475,13 @@ function addMessage(text,role,image){
 
 function setMode(value){
   mode = value;
+
   document.getElementById("chatMode").style.background =
     value==="chat" ? "var(--accent)" : "transparent";
+
   document.getElementById("imageMode").style.background =
     value==="image" ? "var(--accent)" : "transparent";
+
   document.getElementById("prompt").placeholder =
     value==="image" ? "Describe the image you want..." : "Message NEXORA AI...";
 }
@@ -300,11 +496,13 @@ function handleKey(event){
 async function sendMessage(){
   const input = document.getElementById("prompt");
   const message = input.value.trim();
+
   if(!message) return;
 
   input.value = "";
   addMessage(message,"user");
   currentChat.push({text:message,role:"user"});
+
   document.getElementById("status").textContent = "NEXORA AI is thinking...";
 
   try{
@@ -321,7 +519,7 @@ async function sendMessage(){
       const imageUrl = data.imageUrl;
       if(!imageUrl) throw new Error("Image URL not received");
 
-      addMessage("Here is your generated image:", "ai", imageUrl);
+      addMessage("Here is your generated image:","ai",imageUrl);
       currentChat.push({text:"Generated image",role:"ai",image:imageUrl});
 
     }else{
@@ -335,6 +533,7 @@ async function sendMessage(){
       if(!response.ok) throw new Error(data.error || "Chat request failed");
 
       const reply = data.reply || "No reply received.";
+
       addMessage(reply,"ai");
       currentChat.push({text:reply,role:"ai"});
 
@@ -345,8 +544,12 @@ async function sendMessage(){
 
     const title = currentChat.find(m=>m.role==="user")?.text || "New Chat";
     const existing = chats.findIndex(c=>c.title===title);
-    if(existing>=0) chats[existing].messages = currentChat;
-    else chats.unshift({title:title.slice(0,35),messages:currentChat});
+
+    if(existing>=0){
+      chats[existing].messages = currentChat;
+    }else{
+      chats.unshift({title:title.slice(0,35),messages:currentChat});
+    }
 
     chats = chats.slice(0,30);
     saveHistory();
@@ -363,34 +566,25 @@ function previewPhoto(event){
   const file = event.target.files[0];
   if(!file) return;
 
-  if(file.size > 5*1024*1024){
+  if(file.size>5*1024*1024){
     alert("Please select a photo smaller than 5 MB.");
     event.target.value = "";
     return;
   }
 
   uploadedPhoto = file;
+
   const preview = document.getElementById("photoPreview");
   preview.src = URL.createObjectURL(file);
   preview.style.display = "block";
+
   document.getElementById("status").textContent =
     "Photo selected. Photo editing is not available yet.";
 }
 
-function openSettings(){
-  document.getElementById("messages").style.display = "none";
-  document.getElementById("bottom").style.display = "none";
-  document.getElementById("settingsPanel").style.display = "block";
-}
-
-function closeSettings(){
-  document.getElementById("messages").style.display = "block";
-  document.getElementById("bottom").style.display = "block";
-  document.getElementById("settingsPanel").style.display = "none";
-}
-
 function changeTheme(){
   const theme = document.getElementById("settingTheme").value;
+
   document.body.classList.toggle("light",theme==="light");
   localStorage.setItem("nexoraTheme",theme);
 }
@@ -400,7 +594,7 @@ function clearHistory(){
     chats = [];
     saveHistory();
     newChat();
-    closeSettings();
+    showScreen("settings");
   }
 }
 
@@ -410,9 +604,12 @@ function toggleSidebar(){
 
 function speak(text){
   if(!("speechSynthesis" in window)) return;
+
   speechSynthesis.cancel();
+
   const speech = new SpeechSynthesisUtterance(text);
   speech.lang = document.getElementById("settingLanguage").value;
+
   speechSynthesis.speak(speech);
 }
 
@@ -427,21 +624,27 @@ function startVoice(){
 
   const recognition = new SpeechRecognition();
   recognition.lang = document.getElementById("settingLanguage").value;
+
   recognition.onresult = (event)=>{
     document.getElementById("prompt").value =
       event.results[0][0].transcript;
   };
+
   recognition.onerror = ()=>{
     alert("Microphone permission check karein.");
   };
+
   recognition.start();
 }
 
 const savedTheme = localStorage.getItem("nexoraTheme") || "dark";
+
 document.getElementById("settingTheme").value = savedTheme;
 document.body.classList.toggle("light",savedTheme==="light");
+
 renderHistory();
 setMode("chat");
 </script>
+
 </body>
 </html>
