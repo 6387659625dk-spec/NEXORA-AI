@@ -6,7 +6,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="google-site-verification" content="96HerX6V0ziKO3ItnneG-s_LSU7KoraAn6kT4iQjwmU">
 <title>NEXORA AI</title>
-<script src="https://js.puter.com/v2/"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#090d19;color:white;font-family:Arial,sans-serif}
@@ -77,11 +76,10 @@ button{cursor:pointer;color:white;border:0;border-radius:12px;padding:12px;backg
 <div class="tools">
 <button id="chatMode" class="active" onclick="setMode('chat')">💬 AI Chat</button>
 <button id="imageMode" onclick="setMode('image')">🎨 Photo</button>
-<button id="uploadBtn" onclick="document.getElementById('photoFile').click()">📎 Upload</button>
+<button onclick="document.getElementById('photoFile').click()">📎 Upload</button>
 <button id="voiceToggle" onclick="toggleVoice()">🔊 Voice ON</button>
 </div>
 <input class="upload" type="file" id="photoFile" accept="image/*" onchange="uploadPhoto(event)">
-
 <div class="inputbox">
 <input id="prompt" placeholder="Ask NEXORA anything..." onkeydown="if(event.key==='Enter')send()">
 <button class="mic" id="micBtn" onclick="startListening()">🎤</button>
@@ -118,20 +116,17 @@ function addImageMessage(url){
 const div=addMessage('✨ आपकी फोटो तैयार है!','ai');
 const img=document.createElement('img');
 img.src=url;
-img.alt='NEXORA AI edited photo';
+img.alt='NEXORA AI image';
 div.appendChild(img);
-
 const link=document.createElement('a');
 link.href=url;
 link.target='_blank';
-link.rel='noopener';
-link.download='NEXORA-AI-edited.png';
+link.download='NEXORA-AI.png';
 link.className='download';
 link.textContent='⬇️ Download Photo';
 div.appendChild(document.createElement('br'));
 div.appendChild(link);
-
-current.push({text:'Edited photo',type:'ai-image',url:url});
+current.push({text:'Image created',type:'ai-image',url:url});
 return div;
 }
 
@@ -167,10 +162,6 @@ document.getElementById('voiceStatus').textContent=voiceOn?'Voice चालू �
 }
 
 function startListening(){
-if(mode!=='chat' && mode!=='image'){
-document.getElementById('voiceStatus').textContent='पहले Chat या Photo चुनें।';
-return;
-}
 const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(!SpeechRecognition){
 document.getElementById('voiceStatus').textContent='इस Chrome में Voice Recognition उपलब्ध नहीं है।';
@@ -185,7 +176,6 @@ recognition=new SpeechRecognition();
 recognition.lang='hi-IN';
 recognition.continuous=false;
 recognition.interimResults=true;
-
 recognition.onstart=()=>{
 listening=true;
 document.getElementById('micBtn').classList.add('listening');
@@ -193,14 +183,12 @@ document.getElementById('voiceStatus').textContent='🎤 सुन रहा ह
 };
 recognition.onresult=(event)=>{
 let spoken='';
-for(let i=0;i<event.results.length;i++){
-spoken+=event.results[i][0].transcript;
-}
+for(let i=0;i<event.results.length;i++)spoken+=event.results[i][0].transcript;
 document.getElementById('prompt').value=spoken;
 document.getElementById('voiceStatus').textContent='आपकी बात लिख दी गई है। अब ➤ दबाएँ।';
 };
 recognition.onerror=(event)=>{
-document.getElementById('voiceStatus').textContent='माइक समस्या: '+event.error+'।';
+document.getElementById('voiceStatus').textContent='माइक समस्या: '+event.error;
 };
 recognition.onend=()=>{
 listening=false;
@@ -209,7 +197,6 @@ recognition=null;
 };
 recognition.start();
 }catch(error){
-listening=false;
 document.getElementById('voiceStatus').textContent='माइक शुरू नहीं हुआ। दोबारा कोशिश करें।';
 }
 }
@@ -218,26 +205,17 @@ function setMode(value){
 mode=value;
 document.getElementById('chatMode').classList.toggle('active',mode==='chat');
 document.getElementById('imageMode').classList.toggle('active',mode==='image');
-document.getElementById('prompt').placeholder=
-mode==='image'
-?(uploadedPhoto?'फोटो में क्या बदलना है? जैसे Change shirt color to black':'Describe the image you want...')
-:'Ask NEXORA anything...';
+document.getElementById('prompt').placeholder=mode==='image'?'Describe the image you want...':'Ask NEXORA anything...';
 }
 
 function saveChat(){
 if(!current.length)return;
 const first=current.find(m=>m.text);
-const item={
-id:activeId,
-title:(first?first.text:'New Chat').slice(0,35),
-messages:current
-};
+const item={id:activeId,title:(first?first.text:'New Chat').slice(0,35),messages:current};
 const index=chats.findIndex(c=>c.id===activeId);
 if(index>=0)chats[index]=item;
 else chats.unshift(item);
-try{
-localStorage.setItem('nexoraChats',JSON.stringify(chats));
-}catch(e){}
+try{localStorage.setItem('nexoraChats',JSON.stringify(chats));}catch(e){}
 renderHistory();
 }
 
@@ -302,54 +280,24 @@ return;
 const reader=new FileReader();
 reader.onload=()=>{
 uploadedPhoto=reader.result;
-const div=addMessage('📷 फोटो अपलोड हो गई। अब बताएं क्या बदलना है।','user');
+const div=addMessage('📷 फोटो अपलोड हो गई।','user');
 const img=document.createElement('img');
 img.src=uploadedPhoto;
 div.appendChild(img);
 current.push({text:'Photo uploaded',type:'user'});
 setMode('image');
-document.getElementById('voiceStatus').textContent='अब फोटो बदलने का निर्देश लिखें या बोलें।';
+document.getElementById('voiceStatus').textContent='फोटो एडिटिंग अभी उपलब्ध नहीं है।';
 };
 reader.onerror=()=>addMessage('फोटो पढ़ने में समस्या हुई।','ai');
 reader.readAsDataURL(file);
 event.target.value='';
 }
 
-async function editUploadedPhoto(prompt){
-const waiting=addMessage('🎨 आपकी फोटो एडिट हो रही है... कृपया इंतजार करें।','ai');
-
-const response=await fetch(API+'/api/edit-image',{
-method:'POST',
-headers:{'Content-Type':'application/json'},
-body:JSON.stringify({
-imageData:uploadedPhoto,
-prompt:prompt
-})
-});
-
-let data={};
-try{data=await response.json()}catch(e){}
-
-if(!response.ok){
-throw new Error(data.error||'Photo editing failed');
-}
-if(!data.imageUrl){
-throw new Error('Edited photo का लिंक नहीं मिला।');
-}
-
-waiting.remove();
-addImageMessage(data.imageUrl);
-uploadedPhoto=null;
-saveChat();
-}
-
 async function send(){
 const input=document.getElementById('prompt');
 const button=document.getElementById('sendBtn');
 const message=input.value.trim();
-
 if(!message && !uploadedPhoto)return;
-
 input.value='';
 button.disabled=true;
 
@@ -360,20 +308,23 @@ current.push({text:message,type:'user'});
 
 try{
 if(mode==='image' && uploadedPhoto){
-await editUploadedPhoto(message||'Improve this photo naturally while keeping the person recognizable.');
+addMessage('फोटो अपलोड हो गई है, लेकिन फोटो एडिटिंग अभी उपलब्ध नहीं है। नया चित्र बनाने के लिए Upload हटाकर Photo मोड में निर्देश लिखें।','ai');
+
 }else if(mode==='image'){
-const waiting=addMessage('🎨 Creating your image... Please wait.','ai');
-if(!window.puter||!puter.ai)throw new Error('Image service उपलब्ध नहीं है।');
-const img=await puter.ai.txt2img(message||'Create an image from my idea');
-if(!img)throw new Error('Image नहीं बनी।');
-img.style.width='100%';
-img.style.maxWidth='500px';
-img.style.borderRadius='12px';
-waiting.textContent='Your image is ready! ✨';
-waiting.appendChild(document.createElement('br'));
-waiting.appendChild(img);
-current.push({text:'Image created: '+message,type:'ai'});
+const waiting=addMessage('🎨 NEXORA AI आपकी फोटो बना रहा है... कृपया इंतजार करें।','ai');
+const response=await fetch(API+'/api/generate-image',{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({prompt:message||'Create a beautiful realistic image'})
+});
+let data={};
+try{data=await response.json();}catch(e){}
+if(!response.ok)throw new Error(data.error||'Image generation failed.');
+if(!data.imageUrl)throw new Error('Image नहीं मिली।');
+waiting.remove();
+addImageMessage(data.imageUrl);
 saveChat();
+
 }else{
 const waiting=addMessage('NEXORA AI is thinking...','ai');
 const response=await fetch(API+'/api/chat',{
@@ -382,8 +333,8 @@ headers:{'Content-Type':'application/json'},
 body:JSON.stringify({message:message||'Hello'})
 });
 let data={};
-try{data=await response.json()}catch(e){}
-if(!response.ok)throw new Error(data.error||'AI request failed');
+try{data=await response.json();}catch(e){}
+if(!response.ok)throw new Error(data.error||'AI request failed.');
 const reply=data.reply||'No reply received.';
 waiting.textContent=reply;
 addSpeakButton(waiting,reply);
@@ -401,7 +352,7 @@ input.focus();
 
 try{
 chats=JSON.parse(localStorage.getItem('nexoraChats')||'[]');
-}catch(e){chats=[]}
+}catch(e){chats=[];}
 renderHistory();
 </script>
 </body>
