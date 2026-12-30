@@ -137,6 +137,11 @@ button:disabled{opacity:.5}
 .photo-card p{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
 .photo-card a{color:#a997ff;font-size:13px;display:inline-block;margin:5px 8px 5px 0}
 .photo-heading{font-weight:bold;margin-bottom:5px}
+#pdfInfo{
+ display:none;margin:8px;padding:10px;border-radius:9px;
+ background:var(--bg);border:1px solid var(--border);
+ color:var(--muted);font-size:13px;overflow-wrap:anywhere;
+}
 @media(max-width:700px){
  .sidebar{position:fixed;z-index:10;left:-270px;top:0;bottom:0;transition:left .2s;width:255px}
  .sidebar.open{left:0}
@@ -228,6 +233,7 @@ button:disabled{opacity:.5}
 <section class="bottom" id="bottom">
  <div class="inputbox">
   <img id="photoPreview" alt="Selected photo preview">
+  <div id="pdfInfo"></div>
   <textarea id="prompt" placeholder="Message NEXORA AI..." onkeydown="handleKey(event)"></textarea>
   <div class="tools">
    <button class="secondary" onclick="setMode('chat')" id="chatMode">💬 Chat</button>
@@ -235,6 +241,10 @@ button:disabled{opacity:.5}
    <button class="secondary" onclick="setMode('original')" id="originalMode">📷 Original Photo</button>
    <button class="secondary" onclick="document.getElementById('photoInput').click()">📎 Photo</button>
    <input type="file" id="photoInput" accept="image/*" hidden onchange="previewPhoto(event)">
+
+   <button class="secondary" onclick="document.getElementById('pdfInput').click()">📄 PDF Upload</button>
+   <input type="file" id="pdfInput" accept="application/pdf,.pdf" hidden onchange="uploadPDF(event)">
+
    <button class="secondary" onclick="startVoice()">🎤 Voice</button>
    <button class="send" id="sendButton" onclick="sendMessage()">Send ↑</button>
   </div>
@@ -252,6 +262,7 @@ const ORIGINAL_MARKER="[[NEXORA_ORIGINALS]]";
 let mode="chat",currentChat=[],currentChatId=null,chats=[];
 let uploadedPhoto=null,isRegister=false,busy=false;
 let currentScreen="chat",previousScreen="chat";
+let currentPdfText="",currentPdfName="";
 
 function token(){return localStorage.getItem("nexoraToken")}
 
@@ -354,6 +365,10 @@ async function loadChat(id){
  try{
   const data=await api("/api/chats/"+id);
   currentChatId=id;
+  currentPdfText="";
+  currentPdfName="";
+  updatePdfInfo();
+
   currentChat=(data.chat.messages||[]).map(m=>{
    const content=String(m.content||"");
    if(content.startsWith(IMAGE_MARKER)){
@@ -397,6 +412,7 @@ async function deleteChat(id){
 
 function newChat(){
  currentChat=[];currentChatId=null;
+ currentPdfText="";currentPdfName="";updatePdfInfo();
  document.getElementById("messages").innerHTML=`
  <div class="welcome" id="welcome">
  <h1>✦ NEXORA AI</h1><p>Your AI. Your World.</p>
@@ -424,7 +440,82 @@ function addMessage(text,role,image){
  box.appendChild(div);box.scrollTop=box.scrollHeight;
 }
 
+/* PDF UPLOAD AND READING */
+
+function updatePdfInfo(){
+ const info=document.getElementById("pdfInfo");
+ if(currentPdfText){
+  info.style.display="block";
+  info.textContent="📄 PDF Ready: "+currentPdfName+" — Ab is PDF ke baare mein sawaal poochhein. New Chat par PDF hat jayegi.";
+ }else{
+  info.style.display="none";
+  info.textContent="";
+ }
+}
+
+async function uploadPDF(event){
+ const file=event.target.files[0];
+ if(!file)return;
+
+ if(file.type!=="application/pdf"&&!file.name.toLowerCase().endsWith(".pdf")){
+  alert("Please select a PDF file.");
+  event.target.value="";
+  return;
+ }
+
+ if(file.size>8*1024*1024){
+  alert("PDF 8 MB se chhoti honi chahiye.");
+  event.target.value="";
+  return;
+ }
+
+ const status=document.getElementById("status");
+ status.textContent="PDF upload ho rahi hai aur read ki ja rahi hai...";
+ currentPdfText="";
+ currentPdfName="";
+ updatePdfInfo();
+
+ try{
+  const base64=await new Promise((resolve,reject)=>{
+   const reader=new FileReader();
+   reader.onload=()=>resolve(reader.result);
+   reader.onerror=()=>reject(new Error("PDF file read nahi ho payi."));
+   reader.readAsDataURL(file);
+  });
+
+  const response=await fetch(API+"/api/read-pdf",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({
+    pdfBase64:base64,
+    fileName:file.name
+   })
+  });
+
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.error||"PDF reading failed.");
+
+  currentPdfText=data.text||"";
+  currentPdfName=data.fileName||file.name;
+  updatePdfInfo();
+
+  document.getElementById("prompt").placeholder="Apni PDF ke baare mein sawaal poochhein...";
+  status.textContent="PDF successfully read! Ab sawaal poochhein.";
+  addMessage("📄 PDF read ho gayi: "+currentPdfName+"\nAb aap is PDF ke baare mein sawaal pooch sakte hain.","ai");
+
+ }catch(error){
+  currentPdfText="";
+  currentPdfName="";
+  updatePdfInfo();
+  status.textContent="PDF Error: "+error.message;
+  alert("PDF Error: "+error.message);
+ }finally{
+  event.target.value="";
+ }
+}
+
 /* Wikimedia Commons se public original photo search */
+
 async function searchOriginalPhotos(searchText){
  const url=new URL("https://commons.wikimedia.org/w/api.php");
  url.search=new URLSearchParams({
@@ -517,6 +608,7 @@ async function sendMessage(){
    const results=await searchOriginalPhotos(message);
    addOriginalResults(results,true);
    await saveMessage("assistant",ORIGINAL_MARKER+JSON.stringify(results));
+
   }else if(mode==="image"){
    const response=await fetch(API+"/api/generate-image",{
     method:"POST",headers:{"Content-Type":"application/json"},
@@ -529,16 +621,31 @@ async function sendMessage(){
    currentChat.push({text:"Generated image",role:"ai",image:data.imageUrl});
    await saveMessage("user",message);
    await saveMessage("assistant",IMAGE_MARKER+data.imageUrl);
+
   }else{
    await saveMessage("user",message);
+
    const history=currentChat.filter(m=>!m.originals&&!m.image).slice(-20).map(m=>({
     role:m.role==="user"?"user":"assistant",content:m.text
    }));
    history.pop();
+
+   let messageForAI=message;
+
+   if(currentPdfText){
+    messageForAI=
+     "The user has uploaded a PDF named "+currentPdfName+
+     ". Use the following extracted PDF text as the source for answering the user's question. "+
+     "If the answer is not in the PDF, say so clearly. Do not invent information.\n\n"+
+     "PDF CONTENT:\n"+currentPdfText+
+     "\n\nUSER QUESTION:\n"+message;
+   }
+
    const response=await fetch(API+"/api/chat",{
     method:"POST",headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({message,history})
+    body:JSON.stringify({message:messageForAI,history})
    });
+
    const data=await response.json();
    if(!response.ok)throw new Error(data.error||"Chat request failed");
    const reply=data.reply||"No reply received.";
@@ -546,7 +653,9 @@ async function sendMessage(){
    await saveMessage("assistant",reply);
    if(document.getElementById("settingVoice").value==="on")speak(reply);
   }
+
   await loadChats();
+
  }catch(e){
   addMessage("Error: "+e.message,"ai");
   document.getElementById("status").textContent="Please try again.";
@@ -576,7 +685,7 @@ function setMode(value){
   button.style.background=value===m?"var(--accent)":"transparent";
  });
  const placeholders={
-  chat:"Message NEXORA AI...",
+  chat:currentPdfText?"Apni PDF ke baare mein sawaal poochhein...":"Message NEXORA AI...",
   image:"Describe the image you want...",
   original:"Original photo search karein, jaise APJ Abdul Kalam..."
  };
@@ -623,6 +732,7 @@ function startVoice(){
 function logout(){
  localStorage.removeItem("nexoraToken");
  currentChat=[];currentChatId=null;chats=[];
+ currentPdfText="";currentPdfName="";updatePdfInfo();
  document.getElementById("history").innerHTML="";
  document.getElementById("authScreen").style.display="flex";
  document.getElementById("authEmail").value="";
