@@ -58,6 +58,26 @@ button:disabled{opacity:.5}
 .auth-card button{width:100%;margin-top:12px}
 .auth-switch{background:transparent!important;color:var(--accent)!important}
 #authError{color:#ff7777;text-align:center;font-size:13px}
+
+/* Password Show / Hide */
+.password-wrap{position:relative;width:100%}
+.password-wrap input{padding-right:52px!important}
+.password-eye{
+ position:absolute;
+ right:8px;
+ top:50%;
+ transform:translateY(-50%);
+ width:38px!important;
+ height:38px;
+ margin:0!important;
+ padding:5px!important;
+ background:transparent!important;
+ border:0;
+ color:var(--text);
+ font-size:20px;
+ cursor:pointer;
+}
+
 @media(max-width:700px){
 .sidebar{position:fixed;z-index:10;left:-270px;top:0;bottom:0;transition:left .2s;width:255px}
 .sidebar.open{left:0}
@@ -80,7 +100,12 @@ button:disabled{opacity:.5}
    <input id="authName" placeholder="Your Name">
   </div>
   <input id="authEmail" type="email" placeholder="Email Address">
-  <input id="authPassword" type="password" placeholder="Password (minimum 8 characters)">
+
+  <div class="password-wrap">
+   <input id="authPassword" type="password" placeholder="Password (minimum 8 characters)">
+   <button type="button" class="password-eye" id="passwordEye" onclick="togglePassword()" aria-label="Show password">👁️</button>
+  </div>
+
   <div id="authError"></div>
   <button id="authSubmit" onclick="submitAuth()">Login</button>
   <button class="auth-switch" onclick="toggleAuth()" id="authSwitch">Create New Account</button>
@@ -181,6 +206,15 @@ let currentScreen="chat";
 let previousScreen="chat";
 
 function token(){return localStorage.getItem("nexoraToken")}
+
+function togglePassword(){
+ const input=document.getElementById("authPassword");
+ const eye=document.getElementById("passwordEye");
+ const show=input.type==="password";
+ input.type=show?"text":"password";
+ eye.textContent=show?"🙈":"👁️";
+ eye.setAttribute("aria-label",show?"Hide password":"Show password");
+}
 
 async function api(path,options={}){
  const headers={...(options.headers||{})};
@@ -451,6 +485,8 @@ function logout(){
  document.getElementById("authScreen").style.display="flex";
  document.getElementById("authEmail").value="";
  document.getElementById("authPassword").value="";
+ document.getElementById("passwordEye").textContent="👁️";
+ document.getElementById("authPassword").type="password";
  document.getElementById("authError").textContent="";
  isRegister=false;
  document.getElementById("nameField").style.display="none";
