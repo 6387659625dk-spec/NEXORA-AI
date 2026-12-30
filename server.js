@@ -1,3 +1,4 @@
+
 const express = require("express");
 const cors = require("cors");
 const OpenAI = require("openai");
@@ -47,13 +48,18 @@ function auth(req, res, next) {
     const token = req.headers.authorization?.split(" ")[1];
 
     if (!token) {
-      return res.status(401).json({ error: "Please login first." });
+      return res.status(401).json({
+        error: "Please login first."
+      });
     }
 
     req.user = jwt.verify(token, JWT_SECRET);
     next();
+
   } catch {
-    res.status(401).json({ error: "Invalid or expired token." });
+    res.status(401).json({
+      error: "Invalid or expired token."
+    });
   }
 }
 
@@ -88,7 +94,9 @@ app.post("/api/auth/register", async (req, res) => {
     const existing = await User.findOne({ email: cleanEmail });
 
     if (existing) {
-      return res.status(409).json({ error: "Email already registered." });
+      return res.status(409).json({
+        error: "Email already registered."
+      });
     }
 
     const hashedPassword = await bcrypt.hash(password, 12);
@@ -108,12 +116,18 @@ app.post("/api/auth/register", async (req, res) => {
     res.json({
       success: true,
       token,
-      user: { id: user._id, name: user.name, email: user.email }
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email
+      }
     });
 
   } catch (error) {
     console.error(error);
-    res.status(500).json({ error: "Registration failed." });
+    res.status(500).json({
+      error: "Registration failed."
+    });
   }
 });
 
@@ -127,7 +141,9 @@ app.post("/api/auth/login", async (req, res) => {
     const user = await User.findOne({ email });
 
     if (!user || !await bcrypt.compare(password || "", user.password)) {
-      return res.status(401).json({ error: "Invalid email or password." });
+      return res.status(401).json({
+        error: "Invalid email or password."
+      });
     }
 
     const token = jwt.sign(
@@ -139,34 +155,59 @@ app.post("/api/auth/login", async (req, res) => {
     res.json({
       success: true,
       token,
-      user: { id: user._id, name: user.name, email: user.email }
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email
+      }
     });
 
   } catch (error) {
-    res.status(500).json({ error: "Login failed." });
+    res.status(500).json({
+      error: "Login failed."
+    });
   }
 });
 
 // CURRENT USER
 
 app.get("/api/auth/me", auth, async (req, res) => {
-  const user = await User.findById(req.user.id).select("-password");
+  try {
+    const user = await User.findById(req.user.id).select("-password");
 
-  if (!user) {
-    return res.status(404).json({ error: "User not found." });
+    if (!user) {
+      return res.status(404).json({
+        error: "User not found."
+      });
+    }
+
+    res.json({ user });
+
+  } catch (error) {
+    res.status(500).json({
+      error: "Could not get user."
+    });
   }
-
-  res.json({ user });
 });
 
 // CHAT HISTORY
 
 app.get("/api/chats", auth, async (req, res) => {
-  const chats = await Chat.find({ userId: req.user.id })
-    .sort({ updatedAt: -1 });
+  try {
+    const chats = await Chat.find({
+      userId: req.user.id
+    }).sort({ updatedAt: -1 });
 
-  res.json({ chats });
+    res.json({ chats });
+
+  } catch (error) {
+    res.status(500).json({
+      error: "Could not load chats."
+    });
+  }
 });
+
+// CREATE CHAT
 
 app.post("/api/chats", auth, async (req, res) => {
   try {
@@ -176,29 +217,52 @@ app.post("/api/chats", auth, async (req, res) => {
       messages: []
     });
 
-    res.json({ success: true, chat });
+    res.json({
+      success: true,
+      chat
+    });
+
   } catch {
-    res.status(500).json({ error: "Could not create chat." });
+    res.status(500).json({
+      error: "Could not create chat."
+    });
   }
 });
 
+// OPEN CHAT
+
 app.get("/api/chats/:id", auth, async (req, res) => {
-  const chat = await Chat.findOne({
-    _id: req.params.id,
-    userId: req.user.id
-  });
+  try {
+    const chat = await Chat.findOne({
+      _id: req.params.id,
+      userId: req.user.id
+    });
 
-  if (!chat) return res.status(404).json({ error: "Chat not found." });
+    if (!chat) {
+      return res.status(404).json({
+        error: "Chat not found."
+      });
+    }
 
-  res.json({ chat });
+    res.json({ chat });
+
+  } catch {
+    res.status(500).json({
+      error: "Could not load chat."
+    });
+  }
 });
+
+// SAVE MESSAGE
 
 app.post("/api/chats/:id/messages", auth, async (req, res) => {
   try {
     const { role, content } = req.body;
 
     if (!["user", "assistant"].includes(role) || !content) {
-      return res.status(400).json({ error: "Invalid message." });
+      return res.status(400).json({
+        error: "Invalid message."
+      });
     }
 
     const chat = await Chat.findOne({
@@ -206,24 +270,97 @@ app.post("/api/chats/:id/messages", auth, async (req, res) => {
       userId: req.user.id
     });
 
-    if (!chat) return res.status(404).json({ error: "Chat not found." });
+    if (!chat) {
+      return res.status(404).json({
+        error: "Chat not found."
+      });
+    }
 
     chat.messages.push({ role, content });
     await chat.save();
 
-    res.json({ success: true, chat });
+    res.json({
+      success: true,
+      chat
+    });
+
   } catch {
-    res.status(500).json({ error: "Could not save message." });
+    res.status(500).json({
+      error: "Could not save message."
+    });
   }
 });
 
-app.delete("/api/chats/:id", auth, async (req, res) => {
-  const result = await Chat.deleteOne({
-    _id: req.params.id,
-    userId: req.user.id
-  });
+// RENAME CHAT
 
-  res.json({ success: result.deletedCount === 1 });
+app.patch("/api/chats/:id", auth, async (req, res) => {
+  try {
+    const title = req.body.title?.trim();
+
+    if (!title) {
+      return res.status(400).json({
+        error: "Chat title required."
+      });
+    }
+
+    if (title.length > 100) {
+      return res.status(400).json({
+        error: "Chat title must be under 100 characters."
+      });
+    }
+
+    const chat = await Chat.findOneAndUpdate(
+      {
+        _id: req.params.id,
+        userId: req.user.id
+      },
+      {
+        $set: { title }
+      },
+      {
+        new: true,
+        runValidators: true
+      }
+    );
+
+    if (!chat) {
+      return res.status(404).json({
+        error: "Chat not found."
+      });
+    }
+
+    res.json({
+      success: true,
+      chat
+    });
+
+  } catch (error) {
+    console.error("Rename Error:", error.message);
+
+    res.status(500).json({
+      error: "Could not rename chat."
+    });
+  }
+});
+
+// DELETE CHAT
+
+app.delete("/api/chats/:id", auth, async (req, res) => {
+  try {
+    const result = await Chat.deleteOne({
+      _id: req.params.id,
+      userId: req.user.id
+    });
+
+    res.json({
+      success: result.deletedCount === 1
+    });
+
+  } catch {
+    res.status(500).json({
+      error: "Could not delete chat."
+    });
+  }
 });
 
 // AI CHAT
@@ -233,7 +370,9 @@ app.post("/api/chat", async (req, res) => {
     const { message, history = [] } = req.body;
 
     if (!message) {
-      return res.status(400).json({ error: "Message required." });
+      return res.status(400).json({
+        error: "Message required."
+      });
     }
 
     const messages = [
@@ -245,7 +384,10 @@ app.post("/api/chat", async (req, res) => {
         ["user", "assistant"].includes(m.role) &&
         typeof m.content === "string"
       ),
-      { role: "user", content: message }
+      {
+        role: "user",
+        content: message
+      }
     ];
 
     const response = await client.chat.completions.create({
@@ -259,7 +401,10 @@ app.post("/api/chat", async (req, res) => {
 
   } catch (error) {
     console.error("Chat Error:", error.message);
-    res.status(500).json({ error: "Chat failed." });
+
+    res.status(500).json({
+      error: "Chat failed."
+    });
   }
 });
 
@@ -270,7 +415,9 @@ app.post("/api/generate-image", async (req, res) => {
     const { prompt } = req.body;
 
     if (!prompt || typeof prompt !== "string") {
-      return res.status(400).json({ error: "Image prompt required." });
+      return res.status(400).json({
+        error: "Image prompt required."
+      });
     }
 
     const url =
@@ -282,7 +429,10 @@ app.post("/api/generate-image", async (req, res) => {
         "Authorization": `Bearer ${process.env.CLOUDFLARE_API_TOKEN}`,
         "Content-Type": "application/json"
       },
-      body: JSON.stringify({ prompt, steps: 4 })
+      body: JSON.stringify({
+        prompt,
+        steps: 4
+      })
     });
 
     const data = await response.json();
@@ -298,7 +448,10 @@ app.post("/api/generate-image", async (req, res) => {
 
   } catch (error) {
     console.error("Image Error:", error.message);
-    res.status(500).json({ error: "Image generation failed." });
+
+    res.status(500).json({
+      error: "Image generation failed."
+    });
   }
 });
 
