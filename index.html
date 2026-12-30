@@ -4,647 +4,468 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="google-site-verification" content="96HerX6V0ziKO3ItnneG-s_LSU7KoraAn6kT4iQjwmU">
 <title>NEXORA AI</title>
-
 <style>
-:root{
-  --bg:#111318;
-  --panel:#1b1e26;
-  --text:#f5f5f5;
-  --muted:#a1a1aa;
-  --border:#30333d;
-  --accent:#7657ff;
-}
-body.light{
-  --bg:#f5f6fa;
-  --panel:#fff;
-  --text:#171717;
-  --muted:#666;
-  --border:#ddd;
-}
+:root{--bg:#111318;--panel:#1b1e26;--text:#f5f5f5;--muted:#a1a1aa;--border:#30333d;--accent:#7657ff}
+body.light{--bg:#f5f6fa;--panel:#fff;--text:#171717;--muted:#666;--border:#ddd}
 *{box-sizing:border-box}
-body{
-  margin:0;
-  background:var(--bg);
-  color:var(--text);
-  font-family:Arial,sans-serif;
-  height:100vh;
-  overflow:hidden;
-}
-button{
-  border:0;
-  border-radius:10px;
-  padding:11px 13px;
-  background:var(--accent);
-  color:white;
-  font-size:14px;
-  cursor:pointer;
-}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;height:100vh;overflow:hidden}
+button{border:0;border-radius:10px;padding:11px 13px;background:var(--accent);color:white;font-size:14px;cursor:pointer}
+button:disabled{opacity:.5}
 .app{display:flex;height:100vh}
-.sidebar{
-  width:255px;
-  background:var(--panel);
-  padding:16px;
-  border-right:1px solid var(--border);
-  display:flex;
-  flex-direction:column;
-}
-.logo{
-  font-size:23px;
-  font-weight:bold;
-  margin-bottom:25px;
-}
+.sidebar{width:255px;background:var(--panel);padding:16px;border-right:1px solid var(--border);display:flex;flex-direction:column}
+.logo{font-size:23px;font-weight:bold;margin-bottom:25px}
 .logo span{color:var(--accent)}
 .newchat{width:100%;margin-bottom:20px}
 .side-title{color:var(--muted);font-size:13px;margin:12px 0}
 .history{overflow-y:auto;flex:1}
-.history button{
-  display:block;
-  width:100%;
-  text-align:left;
-  margin:5px 0;
-  background:transparent;
-  color:var(--text);
-  white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
-}
-.history button:hover{background:var(--bg)}
-.sidebar-bottom button{
-  width:100%;
-  margin-top:8px;
-  background:transparent;
-  border:1px solid var(--border);
-  color:var(--text);
-}
-.main{
-  flex:1;
-  display:flex;
-  flex-direction:column;
-  min-width:0;
-}
-.topbar{
-  min-height:60px;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px;
-  padding:0 14px;
-  border-bottom:1px solid var(--border);
-}
+.history-item{display:flex;gap:5px;margin:5px 0}
+.history-item button:first-child{flex:1;text-align:left;background:transparent;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.history-item button:last-child{background:transparent;color:#f66;padding:8px}
+.sidebar-bottom button{width:100%;margin-top:8px;background:transparent;border:1px solid var(--border);color:var(--text)}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.topbar{min-height:60px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 14px;border-bottom:1px solid var(--border)}
 .topbar strong{font-size:18px}
 .nav-buttons{display:flex;align-items:center;gap:8px}
-.nav-btn{
-  background:transparent;
-  color:var(--text);
-  border:1px solid var(--border);
-  padding:9px 12px;
-}
-.messages{
-  flex:1;
-  overflow-y:auto;
-  padding:22px 5%;
-}
-.welcome{
-  text-align:center;
-  margin:12vh auto 30px;
-}
+.nav-btn{background:transparent;color:var(--text);border:1px solid var(--border);padding:9px 12px}
+.messages{flex:1;overflow-y:auto;padding:22px 5%}
+.welcome{text-align:center;margin:12vh auto 30px}
 .welcome h1{font-size:34px}
 .welcome p{color:var(--muted)}
-.message{
-  max-width:850px;
-  margin:16px auto;
-  padding:14px 17px;
-  border-radius:14px;
-  line-height:1.6;
-  white-space:pre-wrap;
-  overflow-wrap:anywhere;
-}
-.user{
-  background:var(--panel);
-  margin-left:auto;
-  width:fit-content;
-  max-width:85%;
-}
-.ai{
-  background:transparent;
-  border:1px solid var(--border);
-}
-.message img{
-  max-width:100%;
-  border-radius:12px;
-  margin-top:10px;
-}
+.message{max-width:850px;margin:16px auto;padding:14px 17px;border-radius:14px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.user{background:var(--panel);margin-left:auto;width:fit-content;max-width:85%}
+.ai{background:transparent;border:1px solid var(--border)}
+.message img{max-width:100%;border-radius:12px;margin-top:10px}
 .bottom{padding:12px 5% 18px}
-.inputbox{
-  max-width:850px;
-  margin:auto;
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:17px;
-  padding:10px;
-}
-.inputbox textarea{
-  width:100%;
-  resize:none;
-  border:0;
-  outline:0;
-  background:transparent;
-  color:var(--text);
-  font-size:16px;
-  min-height:48px;
-  padding:8px;
-}
-.tools{
-  display:flex;
-  align-items:center;
-  gap:8px;
-  flex-wrap:wrap;
-}
+.inputbox{max-width:850px;margin:auto;background:var(--panel);border:1px solid var(--border);border-radius:17px;padding:10px}
+.inputbox textarea{width:100%;resize:none;border:0;outline:0;background:transparent;color:var(--text);font-size:16px;min-height:48px;padding:8px}
+.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .tools button{padding:9px 12px}
-.tools .secondary{
-  background:transparent;
-  border:1px solid var(--border);
-  color:var(--text);
-}
+.tools .secondary{background:transparent;border:1px solid var(--border);color:var(--text)}
 .send{margin-left:auto}
-#photoPreview{
-  max-width:100px;
-  max-height:100px;
-  display:none;
-  margin:8px;
-  border-radius:8px;
-}
-.panel{
-  display:none;
-  flex:1;
-  overflow-y:auto;
-  padding:25px;
-}
-.panel h2{margin-top:0}
-.setting{
-  max-width:600px;
-  background:var(--panel);
-  padding:16px;
-  border:1px solid var(--border);
-  border-radius:12px;
-  margin:12px 0;
-}
+#photoPreview{max-width:100px;max-height:100px;display:none;margin:8px;border-radius:8px}
+.panel{display:none;flex:1;overflow-y:auto;padding:25px}
+.setting{max-width:600px;background:var(--panel);padding:16px;border:1px solid var(--border);border-radius:12px;margin:12px 0}
 .setting label{display:block;margin-bottom:8px}
-.setting select{
-  padding:10px;
-  border-radius:8px;
-  border:1px solid var(--border);
-  background:var(--bg);
-  color:var(--text);
-  width:100%;
-}
-.close{
-  margin-bottom:15px;
-  background:transparent;
-  color:var(--text);
-  border:1px solid var(--border);
-}
-#status{
-  color:var(--muted);
-  font-size:13px;
-  text-align:center;
-  margin:8px;
-}
+.setting select,.auth-card input{padding:12px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);width:100%;margin:6px 0}
+.close{margin-bottom:15px;background:transparent;color:var(--text);border:1px solid var(--border)}
+#status{color:var(--muted);font-size:13px;text-align:center;margin:8px}
+#authScreen{position:fixed;inset:0;background:var(--bg);z-index:30;display:flex;align-items:center;justify-content:center;padding:20px}
+.auth-card{width:100%;max-width:400px;background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:25px}
+.auth-card h1{text-align:center}
+.auth-card p{text-align:center;color:var(--muted)}
+.auth-card input{font-size:16px}
+.auth-card button{width:100%;margin-top:12px}
+.auth-switch{background:transparent!important;color:var(--accent)!important}
+#authError{color:#ff7777;text-align:center;font-size:13px}
 @media(max-width:700px){
-  .sidebar{
-    position:fixed;
-    z-index:10;
-    left:-270px;
-    top:0;
-    bottom:0;
-    transition:left .2s;
-    width:255px;
-  }
-  .sidebar.open{left:0}
-  .messages{padding:15px 12px}
-  .bottom{padding:8px 10px 14px}
-  .welcome h1{font-size:27px}
-  .topbar{padding:0 8px}
-  .topbar strong{font-size:16px}
-  .nav-btn{padding:8px}
+.sidebar{position:fixed;z-index:10;left:-270px;top:0;bottom:0;transition:left .2s;width:255px}
+.sidebar.open{left:0}
+.messages{padding:15px 12px}
+.bottom{padding:8px 10px 14px}
+.welcome h1{font-size:27px}
+.topbar{padding:0 8px}
+.topbar strong{font-size:16px}
+.nav-btn{padding:8px}
 }
 </style>
 </head>
-
 <body>
+
+<div id="authScreen">
+ <div class="auth-card">
+  <h1>✦ NEXORA <span style="color:#7657ff">AI</span></h1>
+  <p id="authHeading">Welcome to NEXORA AI</p>
+  <div id="nameField" style="display:none">
+   <input id="authName" placeholder="Your Name">
+  </div>
+  <input id="authEmail" type="email" placeholder="Email Address">
+  <input id="authPassword" type="password" placeholder="Password (minimum 8 characters)">
+  <div id="authError"></div>
+  <button id="authSubmit" onclick="submitAuth()">Login</button>
+  <button class="auth-switch" onclick="toggleAuth()" id="authSwitch">Create New Account</button>
+ </div>
+</div>
+
 <div class="app">
-
 <aside class="sidebar" id="sidebar">
-  <div style="display:flex;justify-content:space-between;align-items:center">
-    <div class="logo">✦ NEXORA <span>AI</span></div>
-    <button onclick="toggleSidebar()" class="nav-btn">✕</button>
-  </div>
-
-  <button class="newchat" onclick="newChat()">＋ New Chat</button>
-
-  <div class="side-title">Recent Chats</div>
-  <div class="history" id="history"></div>
-
-  <div class="sidebar-bottom">
-    <button onclick="openSettings()">⚙ Settings</button>
-  </div>
+ <div style="display:flex;justify-content:space-between;align-items:center">
+  <div class="logo">✦ NEXORA <span>AI</span></div>
+  <button onclick="toggleSidebar()" class="nav-btn">✕</button>
+ </div>
+ <button class="newchat" onclick="newChat()">＋ New Chat</button>
+ <div class="side-title">Recent Chats</div>
+ <div class="history" id="history"></div>
+ <div class="sidebar-bottom">
+  <button onclick="openSettings()">⚙ Settings</button>
+  <button onclick="logout()">Logout</button>
+ </div>
 </aside>
 
 <main class="main">
+<header class="topbar">
+ <div class="nav-buttons">
+  <button class="nav-btn" onclick="goBack()">← Back</button>
+  <button class="nav-btn" onclick="toggleSidebar()">☰</button>
+ </div>
+ <strong>✦ NEXORA AI</strong>
+ <button class="nav-btn" onclick="newChat()">＋</button>
+</header>
 
-  <header class="topbar">
-    <div class="nav-buttons">
-      <button class="nav-btn" onclick="goBack()">← Back</button>
-      <button class="nav-btn" onclick="toggleSidebar()">☰</button>
-    </div>
+<section class="messages" id="messages">
+ <div class="welcome" id="welcome">
+  <h1>✦ NEXORA AI</h1>
+  <p>Your AI. Your World.</p>
+  <p>Hello! 👋 Welcome to NEXORA AI.</p>
+ </div>
+</section>
 
-    <strong>✦ NEXORA AI</strong>
+<section class="panel" id="settingsPanel">
+ <button class="close" onclick="goBack()">← Back</button>
+ <h2>⚙ Settings</h2>
+ <div class="setting">
+  <label>Appearance</label>
+  <select id="settingTheme" onchange="changeTheme()">
+   <option value="dark">Dark Mode</option>
+   <option value="light">Light Mode</option>
+  </select>
+ </div>
+ <div class="setting">
+  <label>Language / Voice</label>
+  <select id="settingLanguage">
+   <option value="hi-IN">Hindi</option>
+   <option value="en-US">English</option>
+  </select>
+ </div>
+ <div class="setting">
+  <label>Voice Answers</label>
+  <select id="settingVoice">
+   <option value="on">On</option>
+   <option value="off">Off</option>
+  </select>
+ </div>
+ <div class="setting">
+  <button onclick="logout()">Logout</button>
+ </div>
+</section>
 
-    <button class="nav-btn" onclick="newChat()">＋</button>
-  </header>
-
-  <section class="messages" id="messages">
-    <div class="welcome" id="welcome">
-      <h1>✦ NEXORA AI</h1>
-      <p>Your AI. Your World.</p>
-      <p>Hello! 👋 Welcome to NEXORA AI.</p>
-    </div>
-  </section>
-
-  <section class="panel" id="settingsPanel">
-    <button class="close" onclick="goBack()">← Back to Previous</button>
-    <button class="close" onclick="backToChat()">Back to Chat</button>
-
-    <h2>⚙ Settings</h2>
-
-    <div class="setting">
-      <label>Appearance</label>
-      <select id="settingTheme" onchange="changeTheme()">
-        <option value="dark">Dark Mode</option>
-        <option value="light">Light Mode</option>
-      </select>
-    </div>
-
-    <div class="setting">
-      <label>Language / Voice</label>
-      <select id="settingLanguage">
-        <option value="hi-IN">Hindi</option>
-        <option value="en-US">English</option>
-      </select>
-    </div>
-
-    <div class="setting">
-      <label>Voice Answers</label>
-      <select id="settingVoice">
-        <option value="on">On</option>
-        <option value="off">Off</option>
-      </select>
-    </div>
-
-    <div class="setting">
-      <button onclick="clearHistory()">Delete All Chat History</button>
-    </div>
-  </section>
-
-  <section class="bottom" id="bottom">
-    <div class="inputbox">
-      <img id="photoPreview" alt="Selected photo preview">
-
-      <textarea id="prompt"
-        placeholder="Message NEXORA AI..."
-        onkeydown="handleKey(event)"></textarea>
-
-      <div class="tools">
-        <button class="secondary" onclick="setMode('chat')" id="chatMode">💬 Chat</button>
-
-        <button class="secondary" onclick="setMode('image')" id="imageMode">🎨 Image</button>
-
-        <button class="secondary" onclick="document.getElementById('photoInput').click()">📎 Photo</button>
-
-        <input type="file" id="photoInput" accept="image/*" hidden onchange="previewPhoto(event)">
-
-        <button class="secondary" onclick="startVoice()">🎤 Voice</button>
-
-        <button class="send" onclick="sendMessage()">Send ↑</button>
-      </div>
-    </div>
-
-    <div id="status">NEXORA AI can make mistakes. Check important information.</div>
-  </section>
-
+<section class="bottom" id="bottom">
+ <div class="inputbox">
+  <img id="photoPreview" alt="Selected photo preview">
+  <textarea id="prompt" placeholder="Message NEXORA AI..." onkeydown="handleKey(event)"></textarea>
+  <div class="tools">
+   <button class="secondary" onclick="setMode('chat')" id="chatMode">💬 Chat</button>
+   <button class="secondary" onclick="setMode('image')" id="imageMode">🎨 Image</button>
+   <button class="secondary" onclick="document.getElementById('photoInput').click()">📎 Photo</button>
+   <input type="file" id="photoInput" accept="image/*" hidden onchange="previewPhoto(event)">
+   <button class="secondary" onclick="startVoice()">🎤 Voice</button>
+   <button class="send" id="sendButton" onclick="sendMessage()">Send ↑</button>
+  </div>
+ </div>
+ <div id="status">NEXORA AI can make mistakes. Check important information.</div>
+</section>
 </main>
 </div>
 
 <script>
-const API = "https://nexora-ai-uiso.onrender.com";
+const API="https://nexora-ai-uiso.onrender.com";
 
-let mode = "chat";
-let chats = JSON.parse(localStorage.getItem("nexoraChats") || "[]");
-let currentChat = [];
-let uploadedPhoto = null;
+let mode="chat";
+let currentChat=[];
+let currentChatId=null;
+let chats=[];
+let uploadedPhoto=null;
+let isRegister=false;
+let busy=false;
+let currentScreen="chat";
+let previousScreen="chat";
 
-let currentScreen = "chat";
-let previousScreen = "chat";
-let navigationStarted = false;
+function token(){return localStorage.getItem("nexoraToken")}
 
-function saveHistory(){
-  localStorage.setItem("nexoraChats",JSON.stringify(chats));
+async function api(path,options={}){
+ const headers={...(options.headers||{})};
+ if(token()) headers.Authorization="Bearer "+token();
+ if(options.body) headers["Content-Type"]="application/json";
+ const response=await fetch(API+path,{...options,headers});
+ const data=await response.json();
+ if(!response.ok) throw new Error(data.error||"Request failed");
+ return data;
+}
+
+function toggleAuth(){
+ isRegister=!isRegister;
+ document.getElementById("nameField").style.display=isRegister?"block":"none";
+ document.getElementById("authHeading").textContent=isRegister?"Create your NEXORA account":"Welcome to NEXORA AI";
+ document.getElementById("authSubmit").textContent=isRegister?"Register":"Login";
+ document.getElementById("authSwitch").textContent=isRegister?"Already have an account? Login":"Create New Account";
+ document.getElementById("authError").textContent="";
+}
+
+async function submitAuth(){
+ const email=document.getElementById("authEmail").value.trim();
+ const password=document.getElementById("authPassword").value;
+ const name=document.getElementById("authName").value.trim();
+ const error=document.getElementById("authError");
+ const button=document.getElementById("authSubmit");
+
+ if(!email||!password){error.textContent="Email and password required.";return}
+ if(isRegister&&(!name||password.length<8)){error.textContent="Name and password (8 characters minimum) required.";return}
+
+ button.disabled=true;
+ error.textContent="Please wait...";
+
+ try{
+  const data=await api(isRegister?"/api/auth/register":"/api/auth/login",{
+   method:"POST",
+   body:JSON.stringify(isRegister?{name,email,password}:{email,password})
+  });
+  localStorage.setItem("nexoraToken",data.token);
+  document.getElementById("authScreen").style.display="none";
+  await loadChats();
+ }catch(e){
+  error.textContent=e.message;
+ }finally{
+  button.disabled=false;
+ }
+}
+
+async function loadChats(){
+ try{
+  const data=await api("/api/chats");
+  chats=data.chats||[];
   renderHistory();
+ }catch(e){
+  document.getElementById("status").textContent="Chat history load error: "+e.message;
+ }
 }
 
 function renderHistory(){
-  const box = document.getElementById("history");
-  box.innerHTML = "";
-
-  chats.forEach((chat,index)=>{
-    const btn = document.createElement("button");
-    btn.textContent = chat.title || "New Chat";
-    btn.onclick = ()=>loadChat(index);
-    box.appendChild(btn);
-  });
+ const box=document.getElementById("history");
+ box.innerHTML="";
+ chats.forEach(chat=>{
+  const item=document.createElement("div");
+  item.className="history-item";
+  const open=document.createElement("button");
+  open.textContent=chat.title||"New Chat";
+  open.onclick=()=>loadChat(chat._id);
+  const del=document.createElement("button");
+  del.textContent="✕";
+  del.title="Delete chat";
+  del.onclick=()=>deleteChat(chat._id);
+  item.append(open,del);
+  box.appendChild(item);
+ });
 }
 
-function showScreen(screen){
-  currentScreen = screen;
-
-  document.getElementById("messages").style.display =
-    screen==="chat" ? "block" : "none";
-
-  document.getElementById("bottom").style.display =
-    screen==="chat" ? "block" : "none";
-
-  document.getElementById("settingsPanel").style.display =
-    screen==="settings" ? "block" : "none";
+async function createChat(title){
+ const data=await api("/api/chats",{
+  method:"POST",
+  body:JSON.stringify({title:title.slice(0,35)||"New Chat"})
+ });
+ currentChatId=data.chat._id;
+ chats.unshift(data.chat);
+ renderHistory();
 }
 
-function openSettings(){
-  if(currentScreen==="settings") return;
-
-  previousScreen = currentScreen;
-  showScreen("settings");
-
-  if(!navigationStarted){
-    history.pushState({nexora:true,screen:"settings"},"","#settings");
-    navigationStarted = true;
-  }
+async function saveMessage(role,content){
+ if(!currentChatId) await createChat(role==="user"?content:"New Chat");
+ await api("/api/chats/"+currentChatId+"/messages",{
+  method:"POST",
+  body:JSON.stringify({role,content})
+ });
 }
 
-function backToChat(){
+async function loadChat(id){
+ try{
+  const data=await api("/api/chats/"+id);
+  currentChatId=id;
+  currentChat=(data.chat.messages||[]).map(m=>({
+   text:m.content,
+   role:m.role==="user"?"user":"ai"
+  }));
+  const box=document.getElementById("messages");
+  box.innerHTML="";
+  currentChat.forEach(m=>addMessage(m.text,m.role));
   showScreen("chat");
-  navigationStarted = false;
+  document.getElementById("sidebar").classList.remove("open");
+ }catch(e){alert("Chat load error: "+e.message)}
 }
 
-function goBack(){
-  if(currentScreen==="settings"){
-    if(navigationStarted){
-      history.back();
-    }else{
-      showScreen(previousScreen || "chat");
-    }
-  }else{
-    backToChat();
-    document.getElementById("sidebar").classList.remove("open");
-  }
+async function deleteChat(id){
+ if(!confirm("Delete this chat?"))return;
+ try{
+  await api("/api/chats/"+id,{method:"DELETE"});
+  chats=chats.filter(c=>c._id!==id);
+  renderHistory();
+  if(currentChatId===id)newChat();
+ }catch(e){alert(e.message)}
 }
-
-window.addEventListener("popstate",function(){
-  if(currentScreen==="settings"){
-    showScreen(previousScreen || "chat");
-  }else{
-    showScreen("chat");
-  }
-  navigationStarted = false;
-});
 
 function newChat(){
-  currentChat = [];
-
-  document.getElementById("messages").innerHTML = `
-    <div class="welcome" id="welcome">
-      <h1>✦ NEXORA AI</h1>
-      <p>Your AI. Your World.</p>
-      <p>Hello! 👋 Welcome to NEXORA AI.</p>
-    </div>`;
-
-  document.getElementById("prompt").value = "";
-  uploadedPhoto = null;
-  document.getElementById("photoPreview").style.display = "none";
-  document.getElementById("photoInput").value = "";
-
-  showScreen("chat");
-  document.getElementById("sidebar").classList.remove("open");
-}
-
-function loadChat(index){
-  currentChat = chats[index].messages || [];
-
-  const box = document.getElementById("messages");
-  box.innerHTML = "";
-
-  currentChat.forEach(m=>addMessage(m.text,m.role,m.image));
-
-  showScreen("chat");
-  document.getElementById("sidebar").classList.remove("open");
+ currentChat=[];
+ currentChatId=null;
+ document.getElementById("messages").innerHTML=`
+ <div class="welcome" id="welcome">
+ <h1>✦ NEXORA AI</h1><p>Your AI. Your World.</p>
+ <p>Hello! 👋 Welcome to NEXORA AI.</p></div>`;
+ document.getElementById("prompt").value="";
+ uploadedPhoto=null;
+ document.getElementById("photoPreview").style.display="none";
+ document.getElementById("photoInput").value="";
+ showScreen("chat");
+ document.getElementById("sidebar").classList.remove("open");
 }
 
 function addMessage(text,role,image){
-  const box = document.getElementById("messages");
-
-  const welcome = document.getElementById("welcome");
-  if(welcome) welcome.remove();
-
-  const div = document.createElement("div");
-  div.className = "message " + (role==="user" ? "user" : "ai");
-
-  const content = document.createElement("div");
-  content.textContent = text || "";
-  div.appendChild(content);
-
-  if(image){
-    const img = document.createElement("img");
-    img.src = image;
-    img.alt = "Generated image";
-    div.appendChild(img);
-  }
-
-  box.appendChild(div);
-  box.scrollTop = box.scrollHeight;
-}
-
-function setMode(value){
-  mode = value;
-
-  document.getElementById("chatMode").style.background =
-    value==="chat" ? "var(--accent)" : "transparent";
-
-  document.getElementById("imageMode").style.background =
-    value==="image" ? "var(--accent)" : "transparent";
-
-  document.getElementById("prompt").placeholder =
-    value==="image" ? "Describe the image you want..." : "Message NEXORA AI...";
-}
-
-function handleKey(event){
-  if(event.key==="Enter" && !event.shiftKey){
-    event.preventDefault();
-    sendMessage();
-  }
+ const box=document.getElementById("messages");
+ const welcome=document.getElementById("welcome");
+ if(welcome)welcome.remove();
+ const div=document.createElement("div");
+ div.className="message "+(role==="user"?"user":"ai");
+ const content=document.createElement("div");
+ content.textContent=text||"";
+ div.appendChild(content);
+ if(image){
+  const img=document.createElement("img");
+  img.src=image;
+  img.alt="Generated image";
+  div.appendChild(img);
+ }
+ box.appendChild(div);
+ box.scrollTop=box.scrollHeight;
 }
 
 async function sendMessage(){
-  const input = document.getElementById("prompt");
-  const message = input.value.trim();
+ if(busy)return;
+ const input=document.getElementById("prompt");
+ const message=input.value.trim();
+ if(!message)return;
+ input.value="";
+ busy=true;
+ document.getElementById("sendButton").disabled=true;
+ addMessage(message,"user");
+ currentChat.push({text:message,role:"user"});
+ document.getElementById("status").textContent="NEXORA AI is thinking...";
 
-  if(!message) return;
-
-  input.value = "";
-  addMessage(message,"user");
-  currentChat.push({text:message,role:"user"});
-
-  document.getElementById("status").textContent = "NEXORA AI is thinking...";
-
-  try{
-    if(mode==="image"){
-      const response = await fetch(API+"/api/generate-image",{
-        method:"POST",
-        headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({prompt:message})
-      });
-
-      const data = await response.json();
-      if(!response.ok) throw new Error(data.error || "Image generation failed");
-
-      const imageUrl = data.imageUrl;
-      if(!imageUrl) throw new Error("Image URL not received");
-
-      addMessage("Here is your generated image:","ai",imageUrl);
-      currentChat.push({text:"Generated image",role:"ai",image:imageUrl});
-
-    }else{
-      const response = await fetch(API+"/api/chat",{
-        method:"POST",
-        headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({message:message})
-      });
-
-      const data = await response.json();
-      if(!response.ok) throw new Error(data.error || "Chat request failed");
-
-      const reply = data.reply || "No reply received.";
-
-      addMessage(reply,"ai");
-      currentChat.push({text:reply,role:"ai"});
-
-      if(document.getElementById("settingVoice").value==="on"){
-        speak(reply);
-      }
-    }
-
-    const title = currentChat.find(m=>m.role==="user")?.text || "New Chat";
-    const existing = chats.findIndex(c=>c.title===title);
-
-    if(existing>=0){
-      chats[existing].messages = currentChat;
-    }else{
-      chats.unshift({title:title.slice(0,35),messages:currentChat});
-    }
-
-    chats = chats.slice(0,30);
-    saveHistory();
-
-  }catch(error){
-    addMessage("Error: "+error.message,"ai");
+ try{
+  if(mode==="image"){
+   const response=await fetch(API+"/api/generate-image",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({prompt:message})
+   });
+   const data=await response.json();
+   if(!response.ok)throw new Error(data.error||"Image generation failed");
+   if(!data.imageUrl)throw new Error("Image not received");
+   addMessage("Here is your generated image:","ai",data.imageUrl);
+   currentChat.push({text:"Generated image (image is not permanently saved)",role:"ai"});
+   await saveMessage("user",message);
+   await saveMessage("assistant","Generated image (image is not permanently saved)");
+  }else{
+   await saveMessage("user",message);
+   const history=currentChat.slice(-20).map(m=>({
+    role:m.role==="user"?"user":"assistant",
+    content:m.text
+   }));
+   history.pop();
+   const response=await fetch(API+"/api/chat",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({message,history})
+   });
+   const data=await response.json();
+   if(!response.ok)throw new Error(data.error||"Chat request failed");
+   const reply=data.reply||"No reply received.";
+   addMessage(reply,"ai");
+   currentChat.push({text:reply,role:"ai"});
+   await saveMessage("assistant",reply);
+   if(document.getElementById("settingVoice").value==="on")speak(reply);
   }
-
-  document.getElementById("status").textContent =
-    "NEXORA AI can make mistakes. Check important information.";
+  await loadChats();
+ }catch(e){
+  addMessage("Error: "+e.message,"ai");
+  document.getElementById("status").textContent="Please try again.";
+ }
+ finally{
+  busy=false;
+  document.getElementById("sendButton").disabled=false;
+  if(document.getElementById("status").textContent==="NEXORA AI is thinking...")
+   document.getElementById("status").textContent="NEXORA AI can make mistakes. Check important information.";
+ }
 }
 
+function showScreen(screen){
+ currentScreen=screen;
+ document.getElementById("messages").style.display=screen==="chat"?"block":"none";
+ document.getElementById("bottom").style.display=screen==="chat"?"block":"none";
+ document.getElementById("settingsPanel").style.display=screen==="settings"?"block":"none";
+}
+function openSettings(){previousScreen=currentScreen;showScreen("settings")}
+function goBack(){showScreen(previousScreen||"chat")}
+function toggleSidebar(){document.getElementById("sidebar").classList.toggle("open")}
+function setMode(value){
+ mode=value;
+ document.getElementById("chatMode").style.background=value==="chat"?"var(--accent)":"transparent";
+ document.getElementById("imageMode").style.background=value==="image"?"var(--accent)":"transparent";
+ document.getElementById("prompt").placeholder=value==="image"?"Describe the image you want...":"Message NEXORA AI...";
+}
+function handleKey(event){
+ if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendMessage()}
+}
 function previewPhoto(event){
-  const file = event.target.files[0];
-  if(!file) return;
-
-  if(file.size>5*1024*1024){
-    alert("Please select a photo smaller than 5 MB.");
-    event.target.value = "";
-    return;
-  }
-
-  uploadedPhoto = file;
-
-  const preview = document.getElementById("photoPreview");
-  preview.src = URL.createObjectURL(file);
-  preview.style.display = "block";
-
-  document.getElementById("status").textContent =
-    "Photo selected. Photo editing is not available yet.";
+ const file=event.target.files[0];
+ if(!file)return;
+ if(file.size>5*1024*1024){alert("Please select a photo smaller than 5 MB.");event.target.value="";return}
+ uploadedPhoto=file;
+ const preview=document.getElementById("photoPreview");
+ preview.src=URL.createObjectURL(file);
+ preview.style.display="block";
+ document.getElementById("status").textContent="Photo selected. Photo editing is not available yet.";
 }
-
 function changeTheme(){
-  const theme = document.getElementById("settingTheme").value;
-
-  document.body.classList.toggle("light",theme==="light");
-  localStorage.setItem("nexoraTheme",theme);
+ const theme=document.getElementById("settingTheme").value;
+ document.body.classList.toggle("light",theme==="light");
 }
-
-function clearHistory(){
-  if(confirm("Delete all chat history?")){
-    chats = [];
-    saveHistory();
-    newChat();
-    showScreen("settings");
-  }
-}
-
-function toggleSidebar(){
-  document.getElementById("sidebar").classList.toggle("open");
-}
-
 function speak(text){
-  if(!("speechSynthesis" in window)) return;
-
-  speechSynthesis.cancel();
-
-  const speech = new SpeechSynthesisUtterance(text);
-  speech.lang = document.getElementById("settingLanguage").value;
-
-  speechSynthesis.speak(speech);
+ if(!("speechSynthesis" in window))return;
+ speechSynthesis.cancel();
+ const speech=new SpeechSynthesisUtterance(text);
+ speech.lang=document.getElementById("settingLanguage").value;
+ speechSynthesis.speak(speech);
 }
-
 function startVoice(){
-  const SpeechRecognition =
-    window.SpeechRecognition || window.webkitSpeechRecognition;
-
-  if(!SpeechRecognition){
-    alert("Voice input is not supported in this browser.");
-    return;
-  }
-
-  const recognition = new SpeechRecognition();
-  recognition.lang = document.getElementById("settingLanguage").value;
-
-  recognition.onresult = (event)=>{
-    document.getElementById("prompt").value =
-      event.results[0][0].transcript;
-  };
-
-  recognition.onerror = ()=>{
-    alert("Microphone permission check karein.");
-  };
-
-  recognition.start();
+ const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!Recognition){alert("Voice input is not supported in this browser.");return}
+ const recognition=new Recognition();
+ recognition.lang=document.getElementById("settingLanguage").value;
+ recognition.onresult=e=>document.getElementById("prompt").value=e.results[0][0].transcript;
+ recognition.onerror=()=>alert("Microphone permission check karein.");
+ recognition.start();
+}
+function logout(){
+ localStorage.removeItem("nexoraToken");
+ currentChat=[];
+ currentChatId=null;
+ chats=[];
+ document.getElementById("history").innerHTML="";
+ document.getElementById("authScreen").style.display="flex";
+ document.getElementById("authEmail").value="";
+ document.getElementById("authPassword").value="";
+ document.getElementById("authError").textContent="";
+ isRegister=false;
+ document.getElementById("nameField").style.display="none";
+ document.getElementById("authHeading").textContent="Welcome to NEXORA AI";
+ document.getElementById("authSubmit").textContent="Login";
+ document.getElementById("authSwitch").textContent="Create New Account";
 }
 
-const savedTheme = localStorage.getItem("nexoraTheme") || "dark";
-
-document.getElementById("settingTheme").value = savedTheme;
-document.body.classList.toggle("light",savedTheme==="light");
-
-renderHistory();
+document.getElementById("settingTheme").value="dark";
 setMode("chat");
-</script>
 
+if(token()){
+ document.getElementById("authScreen").style.display="none";
+ loadChats();
+}
+</script>
 </body>
 </html>
