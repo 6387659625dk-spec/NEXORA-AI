@@ -8,286 +8,137 @@
 
 <style>
 :root{
- --bg:#111318;
- --panel:#1b1e26;
- --text:#f5f5f5;
- --muted:#a1a1aa;
- --border:#30333d;
- --accent:#7657ff;
+ --bg:#111318;--panel:#1b1e26;--text:#f5f5f5;
+ --muted:#a1a1aa;--border:#30333d;--accent:#7657ff;
 }
 body.light{
- --bg:#f5f6fa;
- --panel:#fff;
- --text:#171717;
- --muted:#666;
- --border:#ddd;
+ --bg:#f5f6fa;--panel:#fff;--text:#171717;
+ --muted:#666;--border:#ddd;
 }
 *{box-sizing:border-box}
 body{
- margin:0;
- background:var(--bg);
- color:var(--text);
- font-family:Arial,sans-serif;
- height:100vh;
- overflow:hidden;
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:Arial,sans-serif;height:100vh;overflow:hidden;
 }
 button{
- border:0;
- border-radius:10px;
- padding:11px 13px;
- background:var(--accent);
- color:white;
- font-size:14px;
- cursor:pointer;
+ border:0;border-radius:10px;padding:11px 13px;
+ background:var(--accent);color:white;font-size:14px;cursor:pointer;
 }
 button:disabled{opacity:.5}
 .app{display:flex;height:100vh}
 .sidebar{
- width:255px;
- background:var(--panel);
- padding:16px;
- border-right:1px solid var(--border);
- display:flex;
- flex-direction:column;
+ width:255px;background:var(--panel);padding:16px;
+ border-right:1px solid var(--border);display:flex;flex-direction:column;
 }
 .logo{font-size:23px;font-weight:bold;margin-bottom:25px}
 .logo span{color:var(--accent)}
 .newchat{width:100%;margin-bottom:20px}
 .side-title{color:var(--muted);font-size:13px;margin:12px 0}
 .history{overflow-y:auto;flex:1}
-.history-item{
- display:flex;
- gap:5px;
- margin:5px 0;
- position:relative;
- align-items:center;
-}
+.history-item{display:flex;gap:5px;margin:5px 0;position:relative;align-items:center}
 .history-item button:first-child{
- flex:1;
- text-align:left;
- background:transparent;
- color:var(--text);
- overflow:hidden;
- text-overflow:ellipsis;
- white-space:nowrap;
+ flex:1;text-align:left;background:transparent;color:var(--text);
+ overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
-.history-item .chat-menu-btn{
- background:transparent;
- color:var(--text);
- padding:8px 10px;
- font-size:20px;
-}
+.history-item .chat-menu-btn{background:transparent;color:var(--text);padding:8px 10px;font-size:20px}
 .chat-menu{
- position:absolute;
- right:5px;
- top:38px;
- z-index:20;
- background:var(--panel);
- border:1px solid var(--border);
- border-radius:10px;
- padding:5px;
- min-width:135px;
- box-shadow:0 5px 20px #0005;
+ position:absolute;right:5px;top:38px;z-index:20;background:var(--panel);
+ border:1px solid var(--border);border-radius:10px;padding:5px;
+ min-width:135px;box-shadow:0 5px 20px #0005;
 }
-.chat-menu button{
- display:block;
- width:100%;
- text-align:left;
- background:transparent;
- color:var(--text);
- padding:10px;
-}
+.chat-menu button{display:block;width:100%;text-align:left;background:transparent;color:var(--text);padding:10px}
 .chat-menu button:hover{background:var(--border)}
 .chat-menu .delete-option{color:#ff6666}
 .sidebar-bottom button{
- width:100%;
- margin-top:8px;
- background:transparent;
- border:1px solid var(--border);
- color:var(--text);
+ width:100%;margin-top:8px;background:transparent;
+ border:1px solid var(--border);color:var(--text);
 }
-.main{
- flex:1;
- display:flex;
- flex-direction:column;
- min-width:0;
-}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
 .topbar{
- min-height:60px;
- display:flex;
- align-items:center;
- justify-content:space-between;
- gap:10px;
- padding:0 14px;
- border-bottom:1px solid var(--border);
+ min-height:60px;display:flex;align-items:center;justify-content:space-between;
+ gap:10px;padding:0 14px;border-bottom:1px solid var(--border);
 }
 .topbar strong{font-size:18px}
 .nav-buttons{display:flex;align-items:center;gap:8px}
-.nav-btn{
- background:transparent;
- color:var(--text);
- border:1px solid var(--border);
- padding:9px 12px;
-}
+.nav-btn{background:transparent;color:var(--text);border:1px solid var(--border);padding:9px 12px}
 .messages{flex:1;overflow-y:auto;padding:22px 5%}
 .welcome{text-align:center;margin:12vh auto 30px}
 .welcome h1{font-size:34px}
 .welcome p{color:var(--muted)}
 .message{
- max-width:850px;
- margin:16px auto;
- padding:14px 17px;
- border-radius:14px;
- line-height:1.6;
- white-space:pre-wrap;
- overflow-wrap:anywhere;
+ max-width:850px;margin:16px auto;padding:14px 17px;
+ border-radius:14px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;
 }
-.user{
- background:var(--panel);
- margin-left:auto;
- width:fit-content;
- max-width:85%;
-}
+.user{background:var(--panel);margin-left:auto;width:fit-content;max-width:85%}
 .ai{background:transparent;border:1px solid var(--border)}
-.message img{
- max-width:100%;
- border-radius:12px;
- margin-top:10px;
- display:block;
-}
+.message img{max-width:100%;border-radius:12px;margin-top:10px;display:block}
 .download-image{
- display:inline-block;
- margin-top:10px;
- padding:10px 15px;
- background:var(--accent);
- color:white;
- text-decoration:none;
- border-radius:9px;
- font-size:14px;
+ display:inline-block;margin-top:10px;padding:10px 15px;
+ background:var(--accent);color:white;text-decoration:none;
+ border-radius:9px;font-size:14px;
 }
 .bottom{padding:12px 5% 18px}
 .inputbox{
- max-width:850px;
- margin:auto;
- background:var(--panel);
- border:1px solid var(--border);
- border-radius:17px;
- padding:10px;
+ max-width:850px;margin:auto;background:var(--panel);
+ border:1px solid var(--border);border-radius:17px;padding:10px;
 }
 .inputbox textarea{
- width:100%;
- resize:none;
- border:0;
- outline:0;
- background:transparent;
- color:var(--text);
- font-size:16px;
- min-height:48px;
- padding:8px;
+ width:100%;resize:none;border:0;outline:0;background:transparent;
+ color:var(--text);font-size:16px;min-height:48px;padding:8px;
 }
 .tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .tools button{padding:9px 12px}
-.tools .secondary{
- background:transparent;
- border:1px solid var(--border);
- color:var(--text);
-}
+.tools .secondary{background:transparent;border:1px solid var(--border);color:var(--text)}
 .send{margin-left:auto}
-#photoPreview{
- max-width:100px;
- max-height:100px;
- display:none;
- margin:8px;
- border-radius:8px;
-}
+#photoPreview{max-width:100px;max-height:100px;display:none;margin:8px;border-radius:8px}
 .panel{display:none;flex:1;overflow-y:auto;padding:25px}
 .setting{
- max-width:600px;
- background:var(--panel);
- padding:16px;
- border:1px solid var(--border);
- border-radius:12px;
- margin:12px 0;
+ max-width:600px;background:var(--panel);padding:16px;
+ border:1px solid var(--border);border-radius:12px;margin:12px 0;
 }
 .setting label{display:block;margin-bottom:8px}
 .setting select,.auth-card input{
- padding:12px;
- border-radius:8px;
- border:1px solid var(--border);
- background:var(--bg);
- color:var(--text);
- width:100%;
- margin:6px 0;
+ padding:12px;border-radius:8px;border:1px solid var(--border);
+ background:var(--bg);color:var(--text);width:100%;margin:6px 0;
 }
-.close{
- margin-bottom:15px;
- background:transparent;
- color:var(--text);
- border:1px solid var(--border);
-}
-#status{
- color:var(--muted);
- font-size:13px;
- text-align:center;
- margin:8px;
-}
+.close{margin-bottom:15px;background:transparent;color:var(--text);border:1px solid var(--border)}
+#status{color:var(--muted);font-size:13px;text-align:center;margin:8px}
 #authScreen{
- position:fixed;
- inset:0;
- background:var(--bg);
- z-index:30;
- display:flex;
- align-items:center;
- justify-content:center;
- padding:20px;
+ position:fixed;inset:0;background:var(--bg);z-index:30;
+ display:flex;align-items:center;justify-content:center;padding:20px;
 }
 .auth-card{
- width:100%;
- max-width:400px;
- background:var(--panel);
- border:1px solid var(--border);
- border-radius:18px;
- padding:25px;
+ width:100%;max-width:400px;background:var(--panel);
+ border:1px solid var(--border);border-radius:18px;padding:25px;
 }
 .auth-card h1{text-align:center}
 .auth-card p{text-align:center;color:var(--muted)}
 .auth-card input{font-size:16px}
 .auth-card button{width:100%;margin-top:12px}
-.auth-switch{
- background:transparent!important;
- color:var(--accent)!important;
-}
+.auth-switch{background:transparent!important;color:var(--accent)!important}
 #authError{color:#ff7777;text-align:center;font-size:13px}
-
-/* Password Show / Hide */
 .password-wrap{position:relative;width:100%}
 .password-wrap input{padding-right:52px!important}
 .password-eye{
- position:absolute;
- right:8px;
- top:50%;
- transform:translateY(-50%);
- width:38px!important;
- height:38px;
- margin:0!important;
- padding:5px!important;
- background:transparent!important;
- border:0;
- color:var(--text);
- font-size:20px;
- cursor:pointer;
+ position:absolute;right:8px;top:50%;transform:translateY(-50%);
+ width:38px!important;height:38px;margin:0!important;padding:5px!important;
+ background:transparent!important;border:0;color:var(--text);font-size:20px;
 }
-
+.photo-grid{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+ gap:14px;margin-top:14px;
+}
+.photo-card{
+ background:var(--panel);border:1px solid var(--border);
+ border-radius:12px;padding:10px;min-width:0;
+}
+.photo-card img{width:100%;height:190px;object-fit:contain;background:#08090c;border-radius:8px}
+.photo-card h4{font-size:14px;overflow-wrap:anywhere;margin:9px 0}
+.photo-card p{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.photo-card a{color:#a997ff;font-size:13px;display:inline-block;margin:5px 8px 5px 0}
+.photo-heading{font-weight:bold;margin-bottom:5px}
 @media(max-width:700px){
- .sidebar{
-  position:fixed;
-  z-index:10;
-  left:-270px;
-  top:0;
-  bottom:0;
-  transition:left .2s;
-  width:255px;
- }
+ .sidebar{position:fixed;z-index:10;left:-270px;top:0;bottom:0;transition:left .2s;width:255px}
  .sidebar.open{left:0}
  .messages{padding:15px 12px}
  .bottom{padding:8px 10px 14px}
@@ -295,6 +146,8 @@ button:disabled{opacity:.5}
  .topbar{padding:0 8px}
  .topbar strong{font-size:16px}
  .nav-btn{padding:8px}
+ .photo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .photo-card img{height:140px}
 }
 </style>
 </head>
@@ -305,18 +158,12 @@ button:disabled{opacity:.5}
  <div class="auth-card">
   <h1>✦ NEXORA <span style="color:#7657ff">AI</span></h1>
   <p id="authHeading">Welcome to NEXORA AI</p>
-
-  <div id="nameField" style="display:none">
-   <input id="authName" placeholder="Your Name">
-  </div>
-
+  <div id="nameField" style="display:none"><input id="authName" placeholder="Your Name"></div>
   <input id="authEmail" type="email" placeholder="Email Address">
-
   <div class="password-wrap">
    <input id="authPassword" type="password" placeholder="Password (minimum 8 characters)">
-   <button type="button" class="password-eye" id="passwordEye" onclick="togglePassword()" aria-label="Show password">👁️</button>
+   <button type="button" class="password-eye" id="passwordEye" onclick="togglePassword()">👁️</button>
   </div>
-
   <div id="authError"></div>
   <button id="authSubmit" onclick="submitAuth()">Login</button>
   <button class="auth-switch" onclick="toggleAuth()" id="authSwitch">Create New Account</button>
@@ -324,18 +171,14 @@ button:disabled{opacity:.5}
 </div>
 
 <div class="app">
-
 <aside class="sidebar" id="sidebar">
  <div style="display:flex;justify-content:space-between;align-items:center">
   <div class="logo">✦ NEXORA <span>AI</span></div>
   <button onclick="toggleSidebar()" class="nav-btn">✕</button>
  </div>
-
  <button class="newchat" onclick="newChat()">＋ New Chat</button>
-
  <div class="side-title">Recent Chats</div>
  <div class="history" id="history"></div>
-
  <div class="sidebar-bottom">
   <button onclick="openSettings()">⚙ Settings</button>
   <button onclick="logout()">Logout</button>
@@ -343,13 +186,11 @@ button:disabled{opacity:.5}
 </aside>
 
 <main class="main">
-
 <header class="topbar">
  <div class="nav-buttons">
   <button class="nav-btn" onclick="goBack()">← Back</button>
   <button class="nav-btn" onclick="toggleSidebar()">☰</button>
  </div>
-
  <strong>✦ NEXORA AI</strong>
  <button class="nav-btn" onclick="newChat()">＋</button>
 </header>
@@ -365,82 +206,59 @@ button:disabled{opacity:.5}
 <section class="panel" id="settingsPanel">
  <button class="close" onclick="goBack()">← Back</button>
  <h2>⚙ Settings</h2>
-
  <div class="setting">
   <label>Appearance</label>
   <select id="settingTheme" onchange="changeTheme()">
-   <option value="dark">Dark Mode</option>
-   <option value="light">Light Mode</option>
+   <option value="dark">Dark Mode</option><option value="light">Light Mode</option>
   </select>
  </div>
-
  <div class="setting">
   <label>Language / Voice</label>
   <select id="settingLanguage">
-   <option value="hi-IN">Hindi</option>
-   <option value="en-US">English</option>
+   <option value="hi-IN">Hindi</option><option value="en-US">English</option>
   </select>
  </div>
-
  <div class="setting">
   <label>Voice Answers</label>
-  <select id="settingVoice">
-   <option value="on">On</option>
-   <option value="off">Off</option>
-  </select>
+  <select id="settingVoice"><option value="on">On</option><option value="off">Off</option></select>
  </div>
-
- <div class="setting">
-  <button onclick="logout()">Logout</button>
- </div>
+ <div class="setting"><button onclick="logout()">Logout</button></div>
 </section>
 
 <section class="bottom" id="bottom">
  <div class="inputbox">
   <img id="photoPreview" alt="Selected photo preview">
-
   <textarea id="prompt" placeholder="Message NEXORA AI..." onkeydown="handleKey(event)"></textarea>
-
   <div class="tools">
    <button class="secondary" onclick="setMode('chat')" id="chatMode">💬 Chat</button>
-   <button class="secondary" onclick="setMode('image')" id="imageMode">🎨 Image</button>
+   <button class="secondary" onclick="setMode('image')" id="imageMode">🎨 AI Image</button>
+   <button class="secondary" onclick="setMode('original')" id="originalMode">📷 Original Photo</button>
    <button class="secondary" onclick="document.getElementById('photoInput').click()">📎 Photo</button>
    <input type="file" id="photoInput" accept="image/*" hidden onchange="previewPhoto(event)">
    <button class="secondary" onclick="startVoice()">🎤 Voice</button>
    <button class="send" id="sendButton" onclick="sendMessage()">Send ↑</button>
   </div>
  </div>
-
  <div id="status">NEXORA AI can make mistakes. Check important information.</div>
 </section>
-
 </main>
 </div>
 
 <script>
 const API="https://nexora-ai-uiso.onrender.com";
-
 const IMAGE_MARKER="[[NEXORA_IMAGE]]";
+const ORIGINAL_MARKER="[[NEXORA_ORIGINALS]]";
 
-let mode="chat";
-let currentChat=[];
-let currentChatId=null;
-let chats=[];
-let uploadedPhoto=null;
-let isRegister=false;
-let busy=false;
-let currentScreen="chat";
-let previousScreen="chat";
+let mode="chat",currentChat=[],currentChatId=null,chats=[];
+let uploadedPhoto=null,isRegister=false,busy=false;
+let currentScreen="chat",previousScreen="chat";
 
-function token(){
- return localStorage.getItem("nexoraToken");
-}
+function token(){return localStorage.getItem("nexoraToken")}
 
 function togglePassword(){
  const input=document.getElementById("authPassword");
  const eye=document.getElementById("passwordEye");
  const show=input.type==="password";
-
  input.type=show?"text":"password";
  eye.textContent=show?"🙈":"👁️";
  eye.setAttribute("aria-label",show?"Hide password":"Show password");
@@ -448,21 +266,16 @@ function togglePassword(){
 
 async function api(path,options={}){
  const headers={...(options.headers||{})};
-
  if(token())headers.Authorization="Bearer "+token();
  if(options.body)headers["Content-Type"]="application/json";
-
  const response=await fetch(API+path,{...options,headers});
  const data=await response.json();
-
  if(!response.ok)throw new Error(data.error||"Request failed");
-
  return data;
 }
 
 function toggleAuth(){
  isRegister=!isRegister;
-
  document.getElementById("nameField").style.display=isRegister?"block":"none";
  document.getElementById("authHeading").textContent=isRegister?"Create your NEXORA account":"Welcome to NEXORA AI";
  document.getElementById("authSubmit").textContent=isRegister?"Register":"Login";
@@ -476,492 +289,358 @@ async function submitAuth(){
  const name=document.getElementById("authName").value.trim();
  const error=document.getElementById("authError");
  const button=document.getElementById("authSubmit");
-
- if(!email||!password){
-  error.textContent="Email and password required.";
-  return;
- }
-
+ if(!email||!password){error.textContent="Email and password required.";return}
  if(isRegister&&(!name||password.length<8)){
-  error.textContent="Name and password (8 characters minimum) required.";
-  return;
+  error.textContent="Name and password (8 characters minimum) required.";return;
  }
-
- button.disabled=true;
- error.textContent="Please wait...";
-
+ button.disabled=true;error.textContent="Please wait...";
  try{
   const data=await api(isRegister?"/api/auth/register":"/api/auth/login",{
-   method:"POST",
-   body:JSON.stringify(isRegister?{name,email,password}:{email,password})
+   method:"POST",body:JSON.stringify(isRegister?{name,email,password}:{email,password})
   });
-
   localStorage.setItem("nexoraToken",data.token);
   document.getElementById("authScreen").style.display="none";
   await loadChats();
-
- }catch(e){
-  error.textContent=e.message;
- }finally{
-  button.disabled=false;
- }
+ }catch(e){error.textContent=e.message}
+ finally{button.disabled=false}
 }
 
 async function loadChats(){
  try{
   const data=await api("/api/chats");
-  chats=data.chats||[];
-  renderHistory();
- }catch(e){
-  document.getElementById("status").textContent="Chat history load error: "+e.message;
- }
+  chats=data.chats||[];renderHistory();
+ }catch(e){document.getElementById("status").textContent="Chat history load error: "+e.message}
 }
 
-/* Chat History with Three Dot Menu */
 function renderHistory(){
- const box=document.getElementById("history");
- box.innerHTML="";
-
+ const box=document.getElementById("history");box.innerHTML="";
  chats.forEach(chat=>{
-  const item=document.createElement("div");
-  item.className="history-item";
-
+  const item=document.createElement("div");item.className="history-item";
   const open=document.createElement("button");
-  open.textContent=chat.title||"New Chat";
-  open.title=chat.title||"New Chat";
+  open.textContent=chat.title||"New Chat";open.title=chat.title||"New Chat";
   open.onclick=()=>loadChat(chat._id);
-
   const menuBtn=document.createElement("button");
-  menuBtn.className="chat-menu-btn";
-  menuBtn.textContent="⋮";
-  menuBtn.title="Chat options";
-
-  const menu=document.createElement("div");
-  menu.className="chat-menu";
-  menu.style.display="none";
-
-  const rename=document.createElement("button");
-  rename.textContent="✏️ Rename";
-  rename.onclick=()=>{
-   menu.style.display="none";
-   renameChat(chat._id,chat.title||"New Chat");
-  };
-
-  const del=document.createElement("button");
-  del.textContent="🗑 Delete";
-  del.className="delete-option";
-  del.onclick=()=>{
-   menu.style.display="none";
-   deleteChat(chat._id);
-  };
-
+  menuBtn.className="chat-menu-btn";menuBtn.textContent="⋮";
+  const menu=document.createElement("div");menu.className="chat-menu";menu.style.display="none";
+  const rename=document.createElement("button");rename.textContent="✏️ Rename";
+  rename.onclick=()=>{menu.style.display="none";renameChat(chat._id,chat.title||"New Chat")};
+  const del=document.createElement("button");del.textContent="🗑 Delete";del.className="delete-option";
+  del.onclick=()=>{menu.style.display="none";deleteChat(chat._id)};
   menu.append(rename,del);
-
-  menuBtn.onclick=(e)=>{
+  menuBtn.onclick=e=>{
    e.stopPropagation();
-
-   document.querySelectorAll(".chat-menu").forEach(m=>{
-    if(m!==menu)m.style.display="none";
-   });
-
+   document.querySelectorAll(".chat-menu").forEach(m=>{if(m!==menu)m.style.display="none"});
    menu.style.display=menu.style.display==="none"?"block":"none";
   };
-
-  item.append(open,menuBtn,menu);
-  box.appendChild(item);
+  item.append(open,menuBtn,menu);box.appendChild(item);
  });
 }
 
-/* Create Chat */
 async function createChat(title){
  const data=await api("/api/chats",{
-  method:"POST",
-  body:JSON.stringify({title:title.slice(0,35)||"New Chat"})
+  method:"POST",body:JSON.stringify({title:title.slice(0,35)||"New Chat"})
  });
-
- currentChatId=data.chat._id;
- chats.unshift(data.chat);
- renderHistory();
+ currentChatId=data.chat._id;chats.unshift(data.chat);renderHistory();
 }
 
-/* Save Message */
 async function saveMessage(role,content){
- if(!currentChatId){
-  await createChat(role==="user"?content:"New Chat");
- }
-
+ if(!currentChatId)await createChat(role==="user"?content:"New Chat");
  await api("/api/chats/"+currentChatId+"/messages",{
-  method:"POST",
-  body:JSON.stringify({role,content})
+  method:"POST",body:JSON.stringify({role,content})
  });
 }
 
-/* Open Chat - Images restored from saved history */
 async function loadChat(id){
  try{
   const data=await api("/api/chats/"+id);
-
   currentChatId=id;
-
   currentChat=(data.chat.messages||[]).map(m=>{
    const content=String(m.content||"");
-   const isImage=content.startsWith(IMAGE_MARKER);
-
-   return {
-    text:isImage?"Generated image":content,
-    role:m.role==="user"?"user":"ai",
-    image:isImage?content.substring(IMAGE_MARKER.length):null
-   };
+   if(content.startsWith(IMAGE_MARKER)){
+    return {text:"Generated image",role:"ai",image:content.substring(IMAGE_MARKER.length)};
+   }
+   if(content.startsWith(ORIGINAL_MARKER)){
+    try{return {text:"Original photo search",role:"ai",originals:JSON.parse(content.substring(ORIGINAL_MARKER.length))}}
+    catch(e){return {text:"Original photo search",role:"ai"}}
+   }
+   return {text:content,role:m.role==="user"?"user":"ai"};
   });
-
-  const box=document.getElementById("messages");
-  box.innerHTML="";
-
+  const box=document.getElementById("messages");box.innerHTML="";
   currentChat.forEach(m=>{
-   addMessage(m.text,m.role,m.image);
+   if(m.originals)addOriginalResults(m.originals,false);
+   else addMessage(m.text,m.role,m.image);
   });
-
-  showScreen("chat");
-  document.getElementById("sidebar").classList.remove("open");
-
- }catch(e){
-  alert("Chat load error: "+e.message);
- }
+  showScreen("chat");document.getElementById("sidebar").classList.remove("open");
+ }catch(e){alert("Chat load error: "+e.message)}
 }
 
-/* Rename Chat */
 async function renameChat(id,oldTitle){
  const newTitle=prompt("Enter new chat name:",oldTitle);
-
  if(newTitle===null)return;
-
  const title=newTitle.trim();
-
- if(!title){
-  alert("Chat name cannot be empty.");
-  return;
- }
-
- if(title.length>100){
-  alert("Chat name must be under 100 characters.");
-  return;
- }
-
+ if(!title){alert("Chat name cannot be empty.");return}
+ if(title.length>100){alert("Chat name must be under 100 characters.");return}
  try{
-  const data=await api("/api/chats/"+id,{
-   method:"PATCH",
-   body:JSON.stringify({title})
-  });
-
-  chats=chats.map(chat=>
-   chat._id===id?data.chat:chat
-  );
-
-  renderHistory();
-
- }catch(e){
-  alert("Rename failed: "+e.message);
- }
+  const data=await api("/api/chats/"+id,{method:"PATCH",body:JSON.stringify({title})});
+  chats=chats.map(chat=>chat._id===id?data.chat:chat);renderHistory();
+ }catch(e){alert("Rename failed: "+e.message)}
 }
 
-/* Delete Chat */
 async function deleteChat(id){
  if(!confirm("Delete this chat?"))return;
-
  try{
   await api("/api/chats/"+id,{method:"DELETE"});
-
-  chats=chats.filter(c=>c._id!==id);
-  renderHistory();
-
+  chats=chats.filter(c=>c._id!==id);renderHistory();
   if(currentChatId===id)newChat();
-
- }catch(e){
-  alert(e.message);
- }
+ }catch(e){alert(e.message)}
 }
 
-/* New Chat */
 function newChat(){
- currentChat=[];
- currentChatId=null;
-
+ currentChat=[];currentChatId=null;
  document.getElementById("messages").innerHTML=`
  <div class="welcome" id="welcome">
- <h1>✦ NEXORA AI</h1>
- <p>Your AI. Your World.</p>
- <p>Hello! 👋 Welcome to NEXORA AI.</p>
- </div>`;
-
+ <h1>✦ NEXORA AI</h1><p>Your AI. Your World.</p>
+ <p>Hello! 👋 Welcome to NEXORA AI.</p></div>`;
  document.getElementById("prompt").value="";
  uploadedPhoto=null;
-
  document.getElementById("photoPreview").style.display="none";
  document.getElementById("photoInput").value="";
-
  showScreen("chat");
  document.getElementById("sidebar").classList.remove("open");
 }
 
-/* Display Message + Image Download */
 function addMessage(text,role,image){
  const box=document.getElementById("messages");
- const welcome=document.getElementById("welcome");
-
- if(welcome)welcome.remove();
-
- const div=document.createElement("div");
- div.className="message "+(role==="user"?"user":"ai");
-
+ const welcome=document.getElementById("welcome");if(welcome)welcome.remove();
+ const div=document.createElement("div");div.className="message "+(role==="user"?"user":"ai");
  if(image){
-  const img=document.createElement("img");
-  img.src=image;
-  img.alt="NEXORA AI Generated Image";
-  div.appendChild(img);
-
-  const download=document.createElement("a");
-  download.href=image;
-  download.download="NEXORA-AI-Image.png";
-  download.className="download-image";
-  download.textContent="⬇ Download Image";
-  div.appendChild(download);
-
+  const img=document.createElement("img");img.src=image;img.alt="NEXORA AI Image";div.appendChild(img);
+  const download=document.createElement("a");download.href=image;
+  download.download="NEXORA-AI-Image.png";download.className="download-image";
+  download.textContent="⬇ Download Image";div.appendChild(download);
  }else{
-  const content=document.createElement("div");
-  content.textContent=text||"";
-  div.appendChild(content);
+  const content=document.createElement("div");content.textContent=text||"";div.appendChild(content);
  }
-
- box.appendChild(div);
- box.scrollTop=box.scrollHeight;
+ box.appendChild(div);box.scrollTop=box.scrollHeight;
 }
 
-/* Send Message */
+/* Wikimedia Commons se public original photo search */
+async function searchOriginalPhotos(searchText){
+ const url=new URL("https://commons.wikimedia.org/w/api.php");
+ url.search=new URLSearchParams({
+  action:"query",
+  generator:"search",
+  gsrsearch:"filetype:bitmap "+searchText,
+  gsrnamespace:"6",
+  gsrlimit:"20",
+  prop:"imageinfo",
+  iiprop:"url|extmetadata",
+  iiurlwidth:"700",
+  format:"json",
+  origin:"*"
+ }).toString();
+
+ const response=await fetch(url.toString());
+ if(!response.ok)throw new Error("Photo search service is unavailable.");
+ const data=await response.json();
+ const pages=Object.values(data.query?.pages||{});
+
+ return pages.filter(p=>p.imageinfo&&p.imageinfo[0]).map(p=>{
+  const info=p.imageinfo[0],meta=info.extmetadata||{};
+  return {
+   title:p.title||"Untitled image",
+   thumb:info.thumburl||info.url,
+   fileUrl:info.url,
+   pageUrl:info.descriptionurl,
+   artist:meta.Artist?.value||"Not provided",
+   license:meta.LicenseShortName?.value||"Check source page",
+   credit:meta.Credit?.value||""
+  };
+ });
+}
+
+function addOriginalResults(results,save=true){
+ const box=document.getElementById("messages");
+ const welcome=document.getElementById("welcome");if(welcome)welcome.remove();
+
+ const wrapper=document.createElement("div");wrapper.className="message ai";
+ const heading=document.createElement("div");heading.className="photo-heading";
+ heading.textContent="📷 Original Photo Search Results";
+ wrapper.appendChild(heading);
+
+ if(!results.length){
+  const no=document.createElement("p");no.textContent="Koi photo nahi mili. Dusre search words try karein.";
+  wrapper.appendChild(no);
+ }else{
+  const grid=document.createElement("div");grid.className="photo-grid";
+  results.forEach(photo=>{
+   const card=document.createElement("div");card.className="photo-card";
+   const img=document.createElement("img");img.src=photo.thumb;img.alt=photo.title;img.loading="lazy";
+   img.onerror=()=>{img.style.display="none"};
+   const title=document.createElement("h4");title.textContent=photo.title;
+   const artist=document.createElement("p");artist.textContent="Creator: "+stripHtml(photo.artist);
+   const license=document.createElement("p");license.textContent="License: "+stripHtml(photo.license);
+   const source=document.createElement("a");source.href=photo.pageUrl;source.target="_blank";source.rel="noopener";source.textContent="View Source";
+   const full=document.createElement("a");full.href=photo.fileUrl;full.target="_blank";full.rel="noopener";full.textContent="Open Photo";
+   card.append(img,title,artist,license,source,full);grid.appendChild(card);
+  });
+  wrapper.appendChild(grid);
+ }
+ const note=document.createElement("p");
+ note.style.color="var(--muted)";note.style.fontSize="12px";
+ note.textContent="Photos are from Wikimedia Commons. Check each source page for authenticity and reuse permissions.";
+ wrapper.appendChild(note);
+ box.appendChild(wrapper);box.scrollTop=box.scrollHeight;
+
+ if(save){
+  currentChat.push({text:"Original photo search",role:"ai",originals:results});
+ }
+}
+
+function stripHtml(value){
+ const el=document.createElement("div");el.innerHTML=value||"";
+ return el.textContent||el.innerText||"";
+}
+
 async function sendMessage(){
  if(busy)return;
-
  const input=document.getElementById("prompt");
- const message=input.value.trim();
-
- if(!message)return;
-
- input.value="";
- busy=true;
+ const message=input.value.trim();if(!message)return;
+ input.value="";busy=true;
  document.getElementById("sendButton").disabled=true;
-
- addMessage(message,"user");
- currentChat.push({text:message,role:"user"});
-
- document.getElementById("status").textContent="NEXORA AI is thinking...";
+ addMessage(message,"user");currentChat.push({text:message,role:"user"});
+ document.getElementById("status").textContent="NEXORA AI is working...";
 
  try{
-  if(mode==="image"){
+  if(mode==="original"){
+   await saveMessage("user",message);
+   const results=await searchOriginalPhotos(message);
+   addOriginalResults(results,true);
+   await saveMessage("assistant",ORIGINAL_MARKER+JSON.stringify(results));
+  }else if(mode==="image"){
    const response=await fetch(API+"/api/generate-image",{
-    method:"POST",
-    headers:{"Content-Type":"application/json"},
+    method:"POST",headers:{"Content-Type":"application/json"},
     body:JSON.stringify({prompt:message})
    });
-
    const data=await response.json();
-
    if(!response.ok)throw new Error(data.error||"Image generation failed");
    if(!data.imageUrl)throw new Error("Image not received");
-
    addMessage("Here is your generated image:","ai",data.imageUrl);
-
-   currentChat.push({
-    text:"Generated image",
-    role:"ai",
-    image:data.imageUrl
-   });
-
-   // Save user prompt and actual image data in MongoDB
+   currentChat.push({text:"Generated image",role:"ai",image:data.imageUrl});
    await saveMessage("user",message);
    await saveMessage("assistant",IMAGE_MARKER+data.imageUrl);
-
   }else{
    await saveMessage("user",message);
-
-   const history=currentChat.slice(-20).map(m=>({
-    role:m.role==="user"?"user":"assistant",
-    content:m.text
+   const history=currentChat.filter(m=>!m.originals&&!m.image).slice(-20).map(m=>({
+    role:m.role==="user"?"user":"assistant",content:m.text
    }));
-
    history.pop();
-
    const response=await fetch(API+"/api/chat",{
-    method:"POST",
-    headers:{"Content-Type":"application/json"},
+    method:"POST",headers:{"Content-Type":"application/json"},
     body:JSON.stringify({message,history})
    });
-
    const data=await response.json();
-
    if(!response.ok)throw new Error(data.error||"Chat request failed");
-
    const reply=data.reply||"No reply received.";
-
-   addMessage(reply,"ai");
-   currentChat.push({text:reply,role:"ai"});
-
+   addMessage(reply,"ai");currentChat.push({text:reply,role:"ai"});
    await saveMessage("assistant",reply);
-
-   if(document.getElementById("settingVoice").value==="on"){
-    speak(reply);
-   }
+   if(document.getElementById("settingVoice").value==="on")speak(reply);
   }
-
   await loadChats();
-
  }catch(e){
   addMessage("Error: "+e.message,"ai");
   document.getElementById("status").textContent="Please try again.";
  }finally{
-  busy=false;
-  document.getElementById("sendButton").disabled=false;
-
-  if(document.getElementById("status").textContent==="NEXORA AI is thinking..."){
+  busy=false;document.getElementById("sendButton").disabled=false;
+  if(document.getElementById("status").textContent==="NEXORA AI is working..."){
    document.getElementById("status").textContent="NEXORA AI can make mistakes. Check important information.";
   }
  }
 }
 
-/* Screen Controls */
 function showScreen(screen){
  currentScreen=screen;
-
  document.getElementById("messages").style.display=screen==="chat"?"block":"none";
  document.getElementById("bottom").style.display=screen==="chat"?"block":"none";
  document.getElementById("settingsPanel").style.display=screen==="settings"?"block":"none";
 }
-
-function openSettings(){
- previousScreen=currentScreen;
- showScreen("settings");
-}
-
-function goBack(){
- showScreen(previousScreen||"chat");
-}
-
-function toggleSidebar(){
- document.getElementById("sidebar").classList.toggle("open");
-}
+function openSettings(){previousScreen=currentScreen;showScreen("settings")}
+function goBack(){showScreen(previousScreen||"chat")}
+function toggleSidebar(){document.getElementById("sidebar").classList.toggle("open")}
 
 function setMode(value){
  mode=value;
-
- document.getElementById("chatMode").style.background=value==="chat"?"var(--accent)":"transparent";
- document.getElementById("imageMode").style.background=value==="image"?"var(--accent)":"transparent";
-
- document.getElementById("prompt").placeholder=value==="image"?"Describe the image you want...":"Message NEXORA AI...";
+ const modes=["chat","image","original"];
+ modes.forEach(m=>{
+  const button=document.getElementById(m+"Mode");
+  button.style.background=value===m?"var(--accent)":"transparent";
+ });
+ const placeholders={
+  chat:"Message NEXORA AI...",
+  image:"Describe the image you want...",
+  original:"Original photo search karein, jaise APJ Abdul Kalam..."
+ };
+ document.getElementById("prompt").placeholder=placeholders[value];
+ document.getElementById("status").textContent=
+  value==="original"?"Original photos are searched from Wikimedia Commons.":"NEXORA AI can make mistakes. Check important information.";
 }
 
 function handleKey(event){
- if(event.key==="Enter"&&!event.shiftKey){
-  event.preventDefault();
-  sendMessage();
- }
+ if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendMessage()}
 }
 
-/* Photo Preview */
 function previewPhoto(event){
- const file=event.target.files[0];
-
- if(!file)return;
-
- if(file.size>5*1024*1024){
-  alert("Please select a photo smaller than 5 MB.");
-  event.target.value="";
-  return;
- }
-
+ const file=event.target.files[0];if(!file)return;
+ if(file.size>5*1024*1024){alert("Please select a photo smaller than 5 MB.");event.target.value="";return}
  uploadedPhoto=file;
-
  const preview=document.getElementById("photoPreview");
- preview.src=URL.createObjectURL(file);
- preview.style.display="block";
-
+ preview.src=URL.createObjectURL(file);preview.style.display="block";
  document.getElementById("status").textContent="Photo selected. Photo editing is not available yet.";
 }
 
-/* Theme */
 function changeTheme(){
- const theme=document.getElementById("settingTheme").value;
- document.body.classList.toggle("light",theme==="light");
+ document.body.classList.toggle("light",document.getElementById("settingTheme").value==="light");
 }
 
-/* Voice Output */
 function speak(text){
  if(!("speechSynthesis" in window))return;
-
  speechSynthesis.cancel();
-
  const speech=new SpeechSynthesisUtterance(text);
  speech.lang=document.getElementById("settingLanguage").value;
-
  speechSynthesis.speak(speech);
 }
 
-/* Voice Input */
 function startVoice(){
  const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
-
- if(!Recognition){
-  alert("Voice input is not supported in this browser.");
-  return;
- }
-
+ if(!Recognition){alert("Voice input is not supported in this browser.");return}
  const recognition=new Recognition();
-
  recognition.lang=document.getElementById("settingLanguage").value;
-
- recognition.onresult=e=>{
-  document.getElementById("prompt").value=e.results[0][0].transcript;
- };
-
- recognition.onerror=()=>{
-  alert("Microphone permission check karein.");
- };
-
+ recognition.onresult=e=>{document.getElementById("prompt").value=e.results[0][0].transcript};
+ recognition.onerror=()=>{alert("Microphone permission check karein.")};
  recognition.start();
 }
 
-/* Logout */
 function logout(){
  localStorage.removeItem("nexoraToken");
-
- currentChat=[];
- currentChatId=null;
- chats=[];
-
+ currentChat=[];currentChatId=null;chats=[];
  document.getElementById("history").innerHTML="";
  document.getElementById("authScreen").style.display="flex";
-
  document.getElementById("authEmail").value="";
  document.getElementById("authPassword").value="";
-
  document.getElementById("passwordEye").textContent="👁️";
  document.getElementById("authPassword").type="password";
-
  document.getElementById("authError").textContent="";
-
  isRegister=false;
-
  document.getElementById("nameField").style.display="none";
  document.getElementById("authHeading").textContent="Welcome to NEXORA AI";
  document.getElementById("authSubmit").textContent="Login";
  document.getElementById("authSwitch").textContent="Create New Account";
 }
 
-/* Close chat menus when clicking elsewhere */
 document.addEventListener("click",()=>{
- document.querySelectorAll(".chat-menu").forEach(menu=>{
-  menu.style.display="none";
- });
+ document.querySelectorAll(".chat-menu").forEach(menu=>menu.style.display="none");
 });
 
-/* Start App */
 document.getElementById("settingTheme").value="dark";
 setMode("chat");
 
@@ -970,6 +649,5 @@ if(token()){
  loadChats();
 }
 </script>
-
 </body>
 </html>
