@@ -153,6 +153,17 @@ button:disabled{opacity:.5}
  max-width:100%;
  border-radius:12px;
  margin-top:10px;
+ display:block;
+}
+.download-image{
+ display:inline-block;
+ margin-top:10px;
+ padding:10px 15px;
+ background:var(--accent);
+ color:white;
+ text-decoration:none;
+ border-radius:9px;
+ font-size:14px;
 }
 .bottom{padding:12px 5% 18px}
 .inputbox{
@@ -409,6 +420,8 @@ button:disabled{opacity:.5}
 <script>
 const API="https://nexora-ai-uiso.onrender.com";
 
+const IMAGE_MARKER="[[NEXORA_IMAGE]]";
+
 let mode="chat";
 let currentChat=[];
 let currentChatId=null;
@@ -583,22 +596,30 @@ async function saveMessage(role,content){
  });
 }
 
-/* Open Chat */
+/* Open Chat - Images restored from saved history */
 async function loadChat(id){
  try{
   const data=await api("/api/chats/"+id);
 
   currentChatId=id;
 
-  currentChat=(data.chat.messages||[]).map(m=>({
-   text:m.content,
-   role:m.role==="user"?"user":"ai"
-  }));
+  currentChat=(data.chat.messages||[]).map(m=>{
+   const content=String(m.content||"");
+   const isImage=content.startsWith(IMAGE_MARKER);
+
+   return {
+    text:isImage?"Generated image":content,
+    role:m.role==="user"?"user":"ai",
+    image:isImage?content.substring(IMAGE_MARKER.length):null
+   };
+  });
 
   const box=document.getElementById("messages");
   box.innerHTML="";
 
-  currentChat.forEach(m=>addMessage(m.text,m.role));
+  currentChat.forEach(m=>{
+   addMessage(m.text,m.role,m.image);
+  });
 
   showScreen("chat");
   document.getElementById("sidebar").classList.remove("open");
@@ -682,7 +703,7 @@ function newChat(){
  document.getElementById("sidebar").classList.remove("open");
 }
 
-/* Display Message */
+/* Display Message + Image Download */
 function addMessage(text,role,image){
  const box=document.getElementById("messages");
  const welcome=document.getElementById("welcome");
@@ -692,15 +713,23 @@ function addMessage(text,role,image){
  const div=document.createElement("div");
  div.className="message "+(role==="user"?"user":"ai");
 
- const content=document.createElement("div");
- content.textContent=text||"";
- div.appendChild(content);
-
  if(image){
   const img=document.createElement("img");
   img.src=image;
-  img.alt="Generated image";
+  img.alt="NEXORA AI Generated Image";
   div.appendChild(img);
+
+  const download=document.createElement("a");
+  download.href=image;
+  download.download="NEXORA-AI-Image.png";
+  download.className="download-image";
+  download.textContent="⬇ Download Image";
+  div.appendChild(download);
+
+ }else{
+  const content=document.createElement("div");
+  content.textContent=text||"";
+  div.appendChild(content);
  }
 
  box.appendChild(div);
@@ -741,12 +770,14 @@ async function sendMessage(){
    addMessage("Here is your generated image:","ai",data.imageUrl);
 
    currentChat.push({
-    text:"Generated image (image is not permanently saved)",
-    role:"ai"
+    text:"Generated image",
+    role:"ai",
+    image:data.imageUrl
    });
 
+   // Save user prompt and actual image data in MongoDB
    await saveMessage("user",message);
-   await saveMessage("assistant","Generated image (image is not permanently saved)");
+   await saveMessage("assistant",IMAGE_MARKER+data.imageUrl);
 
   }else{
    await saveMessage("user",message);
