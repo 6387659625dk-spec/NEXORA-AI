@@ -5,6 +5,7 @@ const OpenAI = require("openai");
 const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+const pdfParse = require("pdf-parse");
 
 const app = express();
 
@@ -90,7 +91,6 @@ app.post("/api/auth/register", async (req, res) => {
     }
 
     const cleanEmail = email.toLowerCase().trim();
-
     const existing = await User.findOne({ email: cleanEmail });
 
     if (existing) {
@@ -124,7 +124,7 @@ app.post("/api/auth/register", async (req, res) => {
     });
 
   } catch (error) {
-    console.error(error);
+    console.error("Register Error:", error.message);
     res.status(500).json({
       error: "Registration failed."
     });
@@ -163,6 +163,7 @@ app.post("/api/auth/login", async (req, res) => {
     });
 
   } catch (error) {
+    console.error("Login Error:", error.message);
     res.status(500).json({
       error: "Login failed."
     });
@@ -183,7 +184,7 @@ app.get("/api/auth/me", auth, async (req, res) => {
 
     res.json({ user });
 
-  } catch (error) {
+  } catch {
     res.status(500).json({
       error: "Could not get user."
     });
@@ -200,7 +201,7 @@ app.get("/api/chats", auth, async (req, res) => {
 
     res.json({ chats });
 
-  } catch (error) {
+  } catch {
     res.status(500).json({
       error: "Could not load chats."
     });
@@ -297,15 +298,9 @@ app.patch("/api/chats/:id", auth, async (req, res) => {
   try {
     const title = req.body.title?.trim();
 
-    if (!title) {
+    if (!title || title.length > 100) {
       return res.status(400).json({
-        error: "Chat title required."
-      });
-    }
-
-    if (title.length > 100) {
-      return res.status(400).json({
-        error: "Chat title must be under 100 characters."
+        error: "Chat title must be between 1 and 100 characters."
       });
     }
 
@@ -314,13 +309,8 @@ app.patch("/api/chats/:id", auth, async (req, res) => {
         _id: req.params.id,
         userId: req.user.id
       },
-      {
-        $set: { title }
-      },
-      {
-        new: true,
-        runValidators: true
-      }
+      { $set: { title } },
+      { new: true, runValidators: true }
     );
 
     if (!chat) {
@@ -336,7 +326,6 @@ app.patch("/api/chats/:id", auth, async (req, res) => {
 
   } catch (error) {
     console.error("Rename Error:", error.message);
-
     res.status(500).json({
       error: "Could not rename chat."
     });
@@ -363,13 +352,73 @@ app.delete("/api/chats/:id", auth, async (req, res) => {
   }
 });
 
+// PDF UPLOAD AND READING
+
+app.post("/api/read-pdf", async (req, res) => {
+  try {
+    const { pdfBase64, fileName } = req.body;
+
+    if (!pdfBase64 || typeof pdfBase64 !== "string") {
+      return res.status(400).json({
+        error: "Please upload a PDF file."
+      });
+    }
+
+    if (pdfBase64.length > 11.5 * 1024 * 1024) {
+      return res.status(413).json({
+        error: "PDF must be smaller than 8 MB."
+      });
+    }
+
+    const cleanBase64 = pdfBase64.replace(
+      /^data:application\/pdf;base64,/,
+      ""
+    );
+
+    const buffer = Buffer.from(cleanBase64, "base64");
+
+    if (
+      buffer.length === 0 ||
+      buffer.length > 8 * 1024 * 1024 ||
+      buffer.subarray(0, 5).toString() !== "%PDF-"
+    ) {
+      return res.status(400).json({
+        error: "Invalid PDF file or file is larger than 8 MB."
+      });
+    }
+
+    const result = await pdfParse(buffer);
+    const extractedText = result.text?.trim();
+
+    if (!extractedText) {
+      return res.status(400).json({
+        error: "This PDF has no readable text. Scanned PDFs need OCR."
+      });
+    }
+
+    res.json({
+      success: true,
+      fileName: fileName || "document.pdf",
+      pages: result.numpages,
+      text: extractedText.slice(0, 50000)
+    });
+
+  } catch (error) {
+    console.error("PDF Error:", error.message);
+
+    res.status(500).json({
+      error: "Could not read this PDF."
+    });
+  }
+});
+
 // AI CHAT
 
 app.post("/api/chat", async (req, res) => {
   try {
     const { message, history = [] } = req.body;
 
-    if (!message) {
+    if (!message || typeof message !== "string") {
       return res.status(400).json({
         error: "Message required."
       });
