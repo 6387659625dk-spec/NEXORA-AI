@@ -457,6 +457,71 @@ app.post("/api/chat", async (req, res) => {
   }
 });
 
+// AI PHOTO UNDERSTANDING
+
+app.post("/api/vision", async (req, res) => {
+  try {
+    const { message, image } = req.body;
+
+    if (!image || typeof image !== "string") {
+      return res.status(400).json({
+        error: "Please upload an image."
+      });
+    }
+
+    if (!/^data:image\/(jpeg|png|webp);base64,/i.test(image)) {
+      return res.status(400).json({
+        error: "Only JPG, PNG and WEBP images are supported."
+      });
+    }
+
+    if (image.length > 7 * 1024 * 1024) {
+      return res.status(413).json({
+        error: "Image is too large. Maximum 5 MB."
+      });
+    }
+
+    const response = await client.chat.completions.create({
+      model: "meta-llama/llama-4-scout-17b-16e-instruct",
+      messages: [
+        {
+          role: "system",
+          content: "You are NEXORA AI. Understand the image and answer the user's question clearly. Reply in Hindi when the user writes in Hindi."
+        },
+        {
+          role: "user",
+          content: [
+            {
+              type: "text",
+              text: typeof message === "string" && message.trim()
+                ? message
+                : "Describe this image."
+            },
+            {
+              type: "image_url",
+              image_url: {
+                url: image
+              }
+            }
+          ]
+        }
+      ]
+    });
+
+    res.json({
+      success: true,
+      reply: response.choices[0].message.content
+    });
+
+  } catch (error) {
+    console.error("Vision Error:", error.message);
+
+    res.status(500).json({
+      error: "Photo understanding failed. Please try again."
+    });
+  }
+});
+
 // AI IMAGE GENERATION
 
 app.post("/api/generate-image", async (req, res) => {
@@ -508,8 +573,12 @@ app.post("/api/generate-image", async (req, res) => {
 
 async function startServer() {
   try {
-    if (!process.env.MONGODB_URI || !JWT_SECRET) {
-      throw new Error("MONGODB_URI or JWT_SECRET is missing.");
+    if (
+      !process.env.MONGODB_URI ||
+      !JWT_SECRET ||
+      !process.env.GROQ_API_KEY
+    ) {
+      throw new Error("MONGODB_URI, JWT_SECRET or GROQ_API_KEY is missing.");
     }
 
     await mongoose.connect(process.env.MONGODB_URI);
