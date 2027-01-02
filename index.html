@@ -10,18 +10,25 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#111318;color:#f5f5f7;font-family:Arial,sans-serif}
-button{border:0;border-radius:10px;padding:12px;background:#7657ff;color:white;cursor:pointer}
-input,textarea{background:#20232c;color:white;border:1px solid #444;border-radius:10px;padding:13px;font:inherit}
-#auth{max-width:400px;margin:9vh auto;padding:24px}
+button{border:0;border-radius:10px;padding:11px;background:#7657ff;color:white;cursor:pointer}
+input,textarea{background:#20232c;color:white;border:1px solid #444;border-radius:10px;padding:12px;font:inherit}
+#auth{max-width:400px;margin:10vh auto;padding:22px}
 #auth h1{text-align:center;color:#a995ff}
-#auth input{width:100%;margin:8px 0}
+#auth input{width:100%;margin:7px 0}
 #auth button{width:100%;margin-top:10px}
 #app{display:none;height:100dvh}
-header{height:58px;border-bottom:1px solid #30333c;display:flex;align-items:center;justify-content:space-between;padding:0 14px}
-header strong{color:#a995ff;font-size:20px}
-.layout{display:flex;height:calc(100dvh - 58px)}
-aside{width:220px;background:#191c24;padding:12px;overflow:auto;border-right:1px solid #30333c}
-aside button{width:100%;margin:4px 0;text-align:left;background:#292d38}
+header{height:60px;border-bottom:1px solid #30333c;display:flex;align-items:center;justify-content:space-between;padding:0 12px}
+header strong{color:#a995ff;font-size:21px}
+.headleft{display:flex;align-items:center;gap:10px}
+#menuBtn{font-size:20px;padding:9px 13px}
+.layout{display:flex;height:calc(100dvh - 60px);position:relative}
+aside{width:250px;flex-shrink:0;background:#191c24;padding:12px;overflow-y:auto;border-right:1px solid #30333c}
+.sidebtn{width:100%;margin:4px 0;text-align:left;background:#292d38}
+.sidebtn.active{background:#7657ff}
+#chatList button{width:100%;margin:3px 0;text-align:left;background:#20232c;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#settingsMenu{display:none;background:#20232c;padding:12px;border-radius:12px;margin-top:8px}
+#settingsMenu label{display:block;margin:13px 0}
+#settingsMenu select{width:100%;padding:9px;background:#292d38;color:white;border:1px solid #555;border-radius:8px}
 main{flex:1;display:flex;flex-direction:column;min-width:0}
 #messages{flex:1;overflow:auto;padding:15px;max-width:900px;width:100%;margin:auto}
 .msg{padding:13px;margin:12px 0;border-radius:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -34,9 +41,25 @@ main{flex:1;display:flex;flex-direction:column;min-width:0}
 .tools button{background:#292d38;padding:9px}
 #preview{max-width:100px;max-height:90px;display:none;margin:5px 14px}
 #status{font-size:12px;color:#aaa;padding:5px 14px}
-#settings{display:none;padding:20px}
+#settingsPage{display:none;padding:20px}
+#settingsPage h2{color:#a995ff}
+#settingsPage label{display:block;margin:18px 0}
+#settingsPage select{padding:10px;background:#292d38;color:white;border:1px solid #555;border-radius:8px}
 .small{font-size:12px;color:#aaa}
-@media(max-width:650px){aside{width:65px;padding:6px}aside .sideText{display:none}aside button{text-align:center;padding:12px 4px}#messages{padding:8px}.user{margin-left:4%}.ai{margin-right:3%}}
+body.light{background:#f4f4f7;color:#171717}
+body.light header,body.light aside{background:#fff;color:#171717}
+body.light #messages .ai{background:#e8e8ef;color:#171717}
+body.light #messages .user{background:#ded9f8;color:#171717}
+body.light #prompt,body.light input{background:#fff;color:#171717}
+body.light #settingsMenu{background:#eee}
+body.light #settingsMenu select{background:white;color:#171717}
+@media(max-width:700px){
+ aside{position:absolute;z-index:10;top:0;bottom:0;left:0;width:245px;box-shadow:5px 0 20px #0008;transform:translateX(-105%);transition:transform .2s}
+ aside.open{transform:translateX(0)}
+ #messages{padding:8px}
+ .user{margin-left:4%}
+ .ai{margin-right:3%}
+}
 </style>
 </head>
 <body>
@@ -54,21 +77,40 @@ main{flex:1;display:flex;flex-direction:column;min-width:0}
 
 <section id="app">
 <header>
+<div class="headleft">
+<button id="menuBtn" onclick="toggleSidebar()">☰</button>
 <strong>NEXORA AI</strong>
-<div>
-<button onclick="newChat()">＋</button>
-<button onclick="logout()">Logout</button>
 </div>
+<button onclick="logout()">Logout</button>
 </header>
 
 <div class="layout">
-<aside>
-<button onclick="newChat()">＋ <span class="sideText">New Chat</span></button>
-<button onclick="showChat()">💬 <span class="sideText">Chat</span></button>
-<button onclick="showImage()">🎨 <span class="sideText">AI Image</span></button>
-<button onclick="showSettings()">⚙️ <span class="sideText">Settings</span></button>
+<aside id="sidebar">
+<button class="sidebtn" onclick="newChat()">＋ New Chat</button>
+<button class="sidebtn" onclick="showChat()">💬 Chat</button>
+<button class="sidebtn" onclick="showImage()">🎨 AI Image</button>
+<button class="sidebtn" onclick="toggleSettings()">⚙️ Settings</button>
+
+<div id="settingsMenu">
+<label>Language / भाषा</label>
+<select id="language" onchange="saveSettings()">
+<option value="hi">हिंदी</option>
+<option value="en">English</option>
+</select>
+<label>Theme / थीम</label>
+<select id="theme" onchange="saveSettings()">
+<option value="dark">Dark</option>
+<option value="light">Light</option>
+</select>
+<label>
+<input type="checkbox" id="voiceAnswers" onchange="saveSettings()">
+ Voice Answers ON
+</label>
+<button class="sidebtn" onclick="logout()">Logout</button>
+</div>
+
 <hr>
-<p class="small sideText">Recent Chats</p>
+<p class="small">Recent Chats</p>
 <div id="chatList"></div>
 </aside>
 
@@ -77,11 +119,10 @@ main{flex:1;display:flex;flex-direction:column;min-width:0}
 <div class="msg ai">नमस्ते! मैं NEXORA AI हूँ। आप मुझसे कुछ भी पूछ सकते हैं।</div>
 </div>
 
-<div id="settings" style="display:none">
+<div id="settingsPage">
 <h2>Settings</h2>
-<p>NEXORA AI - Your AI. Your World.</p>
-<button onclick="toggleTheme()">Theme बदलें</button>
-<button onclick="logout()">Logout</button>
+<p>आपकी Settings Sidebar में उपलब्ध हैं।</p>
+<button onclick="toggleSettings()">Sidebar Settings खोलें</button>
 </div>
 
 <img id="preview">
@@ -98,7 +139,6 @@ main{flex:1;display:flex;flex-direction:column;min-width:0}
 <button onclick="startVoice()">🎤 Voice</button>
 <button onclick="clearPhoto()">✕ Photo हटाएं</button>
 </div>
-
 <input type="file" id="photoFile" accept="image/png,image/jpeg,image/webp" hidden onchange="previewPhoto(event)">
 <input type="file" id="pdfFile" accept="application/pdf" hidden onchange="readPDF(event)">
 </main>
@@ -113,7 +153,7 @@ let isRegister=false,currentChat=null,uploadedPhoto=null,pdfText="",imageMode=fa
 async function api(path,options={}){
  options.headers=options.headers||{};
  if(token)options.headers.Authorization="Bearer "+token;
- if(options.body && !(options.body instanceof FormData))options.headers["Content-Type"]="application/json";
+ if(options.body)options.headers["Content-Type"]="application/json";
  const response=await fetch(API+path,options);
  const data=await response.json().catch(()=>({}));
  if(!response.ok)throw new Error(data.message||data.error||"Request failed");
@@ -125,9 +165,8 @@ function toggleAuth(){
  document.getElementById("authName").style.display=isRegister?"block":"none";
  document.getElementById("authButton").textContent=isRegister?"Register":"Login";
  document.getElementById("authSwitch").innerHTML=isRegister?
- 'पहले से अकाउंट है? <a href="#" onclick="toggleAuth();return false" style="color:#a995ff">Login करें</a>':
- 'नया अकाउंट? <a href="#" onclick="toggleAuth();return false" style="color:#a995ff">Register करें</a>';
- document.getElementById("authError").textContent="";
+ 'पहले से अकाउंट है? <a href="#" onclick="toggleAuth();return false">Login करें</a>':
+ 'नया अकाउंट? <a href="#" onclick="toggleAuth();return false">Register करें</a>';
 }
 
 async function submitAuth(){
@@ -140,8 +179,7 @@ async function submitAuth(){
  error.textContent="कृपया प्रतीक्षा करें...";
  try{
   const data=await api(isRegister?"/api/auth/register":"/api/auth/login",{
-   method:"POST",
-   body:JSON.stringify(isRegister?{name,email,password}:{email,password})
+   method:"POST",body:JSON.stringify(isRegister?{name,email,password}:{email,password})
   });
   token=data.token||data.accessToken;
   if(!token)throw new Error("Token नहीं मिला");
@@ -153,6 +191,7 @@ async function submitAuth(){
 function openApp(){
  document.getElementById("auth").style.display="none";
  document.getElementById("app").style.display="block";
+ loadSettings();
  loadChats();
 }
 
@@ -160,6 +199,34 @@ function logout(){
  localStorage.removeItem("nexoraToken");
  token="";
  location.reload();
+}
+
+function toggleSidebar(){
+ document.getElementById("sidebar").classList.toggle("open");
+}
+
+function toggleSettings(){
+ const menu=document.getElementById("settingsMenu");
+ menu.style.display=menu.style.display==="block"?"none":"block";
+ document.getElementById("sidebar").classList.add("open");
+}
+
+function saveSettings(){
+ const lang=document.getElementById("language").value;
+ const theme=document.getElementById("theme").value;
+ const voice=document.getElementById("voiceAnswers").checked;
+ localStorage.setItem("nexoraLanguage",lang);
+ localStorage.setItem("nexoraTheme",theme);
+ localStorage.setItem("nexoraVoice",voice?"on":"off");
+ document.body.classList.toggle("light",theme==="light");
+ document.documentElement.lang=lang;
+}
+
+function loadSettings(){
+ document.getElementById("language").value=localStorage.getItem("nexoraLanguage")||"hi";
+ document.getElementById("theme").value=localStorage.getItem("nexoraTheme")||"dark";
+ document.getElementById("voiceAnswers").checked=localStorage.getItem("nexoraVoice")==="on";
+ saveSettings();
 }
 
 function addMessage(role,content,photo=null){
@@ -189,10 +256,9 @@ async function saveMessage(role,content){
  if(currentChat){
   try{
    await api("/api/chats/"+currentChat+"/messages",{
-    method:"POST",
-    body:JSON.stringify({role,content})
+    method:"POST",body:JSON.stringify({role,content})
    });
-  }catch(e){console.log("Chat save error",e.message)}
+  }catch(e){}
  }
 }
 
@@ -203,44 +269,42 @@ async function sendMessage(){
  const send=document.getElementById("sendBtn");
  send.disabled=true;
  let userText=question||"इस फोटो को समझाइए।";
- if(pdfText)userText+=(question?"\n\n":"")+"\nPDF का टेक्स्ट:\n"+pdfText.slice(0,12000);
+ if(pdfText)userText+="\n\nPDF Text:\n"+pdfText.slice(0,10000);
  const photo=uploadedPhoto;
  addMessage("user",userText,photo);
  input.value="";
- document.getElementById("status").textContent="NEXORA AI जवाब तैयार कर रहा है...";
+ document.getElementById("status").textContent="जवाब तैयार हो रहा है...";
  try{
   let data;
   if(photo){
    data=await api("/api/vision",{
     method:"POST",
-    body:JSON.stringify({
-     image:photo,
-     question:question||"इस फोटो में क्या है? हिंदी में समझाइए।",
-     message:question||"इस फोटो में क्या है? हिंदी में समझाइए।"
-    })
+    body:JSON.stringify({image:photo,question:question||"इस फोटो में क्या है? हिंदी में बताइए।",message:question||"इस फोटो में क्या है? हिंदी में बताइए।"})
    });
   }else if(imageMode){
    data=await api("/api/generate-image",{
-    method:"POST",
-    body:JSON.stringify({prompt:question})
+    method:"POST",body:JSON.stringify({prompt:question})
    });
   }else{
    data=await api("/api/chat",{
-    method:"POST",
-    body:JSON.stringify({message:userText,prompt:userText})
+    method:"POST",body:JSON.stringify({message:userText,prompt:userText})
    });
   }
   const reply=data.reply||data.response||data.answer||data.message||"जवाब प्राप्त नहीं हुआ।";
-  if(typeof reply==="string")addMessage("ai",reply);
-  else addMessage("ai",JSON.stringify(reply));
+  addMessage("assistant",typeof reply==="string"?reply:JSON.stringify(reply));
   await saveMessage("user",userText);
   await saveMessage("assistant",typeof reply==="string"?reply:JSON.stringify(reply));
-  if(data.imageUrl)addMessage("ai","Generated Image: "+data.imageUrl);
-  if(data.image)addMessage("ai","Generated Image: "+data.image);
+  if(data.imageUrl)addMessage("assistant",data.imageUrl);
+  if(data.image)addMessage("assistant",data.image);
+  if(document.getElementById("voiceAnswers").checked&&typeof reply==="string"){
+   const speech=new SpeechSynthesisUtterance(reply);
+   speech.lang=document.getElementById("language").value==="hi"?"hi-IN":"en-US";
+   speechSynthesis.speak(speech);
+  }
   clearPhoto();
   pdfText="";
  }catch(e){
-  addMessage("ai","माफ़ कीजिए, समस्या आई: "+e.message);
+  addMessage("assistant","माफ़ कीजिए, समस्या आई: "+e.message);
  }finally{
   send.disabled=false;
   document.getElementById("status").textContent="";
@@ -250,22 +314,15 @@ async function sendMessage(){
 function previewPhoto(event){
  const file=event.target.files[0];
  if(!file)return;
- if(file.size>5*1024*1024){
-  alert("Photo 5 MB से छोटी होनी चाहिए");
-  event.target.value="";
-  return;
- }
- if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
-  alert("केवल JPG, PNG या WEBP फोटो चुनें");
-  return;
- }
+ if(file.size>5*1024*1024){alert("Photo 5 MB से छोटी होनी चाहिए");return}
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)){alert("JPG, PNG या WEBP फोटो चुनें");return}
  const reader=new FileReader();
  reader.onload=()=>{
   uploadedPhoto=reader.result;
   const preview=document.getElementById("preview");
   preview.src=uploadedPhoto;
   preview.style.display="block";
-  document.getElementById("status").textContent="Photo तैयार है। अब अपना सवाल लिखें।";
+  document.getElementById("status").textContent="Photo तैयार है। सवाल लिखें।";
  };
  reader.readAsDataURL(file);
 }
@@ -275,7 +332,6 @@ function clearPhoto(){
  document.getElementById("preview").src="";
  document.getElementById("preview").style.display="none";
  document.getElementById("photoFile").value="";
- document.getElementById("status").textContent="";
 }
 
 async function readPDF(event){
@@ -285,32 +341,26 @@ async function readPDF(event){
  if(file.size>10*1024*1024){alert("PDF 10 MB से छोटी होनी चाहिए");return}
  document.getElementById("status").textContent="PDF पढ़ी जा रही है...";
  try{
-  const buffer=await file.arrayBuffer();
-  const pdf=await pdfjsLib.getDocument({data:buffer}).promise;
+  const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
   let text="";
   for(let i=1;i<=pdf.numPages;i++){
    const page=await pdf.getPage(i);
    const content=await page.getTextContent();
    text+=content.items.map(x=>x.str).join(" ")+"\n";
   }
-  pdfText=text.slice(0,12000);
-  document.getElementById("status").textContent="PDF तैयार है। अब सवाल लिखकर Send करें।";
- }catch(e){
-  document.getElementById("status").textContent="PDF पढ़ने में समस्या: "+e.message;
- }
+  pdfText=text.slice(0,10000);
+  document.getElementById("status").textContent="PDF तैयार है। सवाल लिखकर Send करें।";
+ }catch(e){document.getElementById("status").textContent="PDF पढ़ने में समस्या: "+e.message}
  event.target.value="";
 }
 
 function startVoice(){
- const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SpeechRecognition){alert("आपके ब्राउज़र में Voice Input उपलब्ध नहीं है");return}
- const recognition=new SpeechRecognition();
- recognition.lang="hi-IN";
- recognition.interimResults=false;
- recognition.onresult=e=>{
-  document.getElementById("prompt").value+=e.results[0][0].transcript;
- };
- recognition.onerror=()=>alert("Voice Input काम नहीं कर पाया");
+ const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!Recognition){alert("Voice Input इस ब्राउज़र में उपलब्ध नहीं है");return}
+ const recognition=new Recognition();
+ recognition.lang=document.getElementById("language").value==="hi"?"hi-IN":"en-US";
+ recognition.onresult=e=>document.getElementById("prompt").value+=e.results[0][0].transcript;
+ recognition.onerror=()=>alert("Voice Input में समस्या आई");
  recognition.start();
 }
 
@@ -322,12 +372,12 @@ async function loadChats(){
   list.innerHTML="";
   if(!Array.isArray(chats))return;
   chats.forEach(chat=>{
-   const button=document.createElement("button");
-   button.textContent=chat.title||"New Chat";
-   button.onclick=()=>openChat(chat._id||chat.id);
-   list.appendChild(button);
+   const b=document.createElement("button");
+   b.textContent=chat.title||"New Chat";
+   b.onclick=()=>openChat(chat._id||chat.id);
+   list.appendChild(b);
   });
- }catch(e){console.log(e.message)}
+ }catch(e){}
 }
 
 async function openChat(id){
@@ -336,8 +386,7 @@ async function openChat(id){
   const chat=data.chat||data;
   currentChat=id;
   document.getElementById("messages").innerHTML="";
-  const messages=chat.messages||[];
-  messages.forEach(m=>addMessage(m.role,m.content));
+  (chat.messages||[]).forEach(m=>addMessage(m.role,m.content));
   showChat();
  }catch(e){alert("Chat खोलने में समस्या: "+e.message)}
 }
@@ -354,30 +403,17 @@ function showChat(){
  document.getElementById("messages").style.display="block";
  document.getElementById("composer").style.display="flex";
  document.querySelector(".tools").style.display="flex";
- document.getElementById("settings").style.display="none";
+ document.getElementById("settingsPage").style.display="none";
  imageMode=false;
  document.getElementById("prompt").placeholder="NEXORA AI से कुछ पूछें...";
+ document.getElementById("sidebar").classList.remove("open");
 }
 
 function showImage(){
  showChat();
  imageMode=true;
  document.getElementById("prompt").placeholder="आप कैसी तस्वीर बनाना चाहते हैं?";
- addMessage("ai","AI Image Mode चुना गया। अपनी तस्वीर का विवरण लिखें और Send दबाएँ।");
-}
-
-function showSettings(){
- document.getElementById("messages").style.display="none";
- document.getElementById("composer").style.display="none";
- document.querySelector(".tools").style.display="none";
- document.getElementById("settings").style.display="block";
-}
-
-function toggleTheme(){
- const light=document.body.dataset.theme!=="light";
- document.body.dataset.theme=light?"light":"dark";
- document.body.style.background=light?"#f4f4f7":"#111318";
- document.body.style.color=light?"#151515":"#f5f5f7";
+ addMessage("assistant","AI Image Mode चुना गया। तस्वीर का विवरण लिखें।");
 }
 
 async function checkLogin(){
@@ -390,7 +426,6 @@ async function checkLogin(){
   token="";
  }
 }
-
 checkLogin();
 </script>
 </body>
